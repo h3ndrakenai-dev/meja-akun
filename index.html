@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meja Akun AI</title>
+<style>
+  :root { --latar:#eef3fb; --kartu:#fff; --teks:#14213d; --garis:#c9d6ea; --utama:#2447c6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --latar:#0f1730; --kartu:#1a2445; --teks:#eef3fb; --garis:#33406b; --utama:#5b7cfa; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:520px; padding:16px; font-family:system-ui,sans-serif; background:var(--latar); color:var(--teks); }
+  h1 { margin:0 0 16px; padding:24px 20px; font-size:28px; color:#fff; background:var(--utama); border-radius:20px; }
+  input, select, button { font:inherit; padding:12px; border-radius:12px; border:1px solid var(--garis); background:var(--kartu); color:var(--teks); }
+  input, select, textarea { width:100%; margin-bottom:8px; }
+  button { cursor:pointer; }
+  button:active { transform:scale(.96); }
+  .utama { background:var(--utama); border-color:var(--utama); color:#fff; font-weight:700; }
+  #tambah, #simpanPrompt { width:100%; margin-bottom:12px; }
+  .akun { display:flex; align-items:center; gap:8px; background:var(--kartu); padding:12px; margin-top:10px; border-radius:16px; border:1px solid var(--garis); }
+  .ikon { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:12px; color:#fff; font-weight:700; background:#7a3fc4; }
+  .info { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .info small { display:block; opacity:.7; }
+  .akun button { padding:8px 10px; font-size:14px; }
+  textarea { font:inherit; padding:12px; border-radius:12px; border:1px solid var(--garis); background:var(--kartu); color:var(--teks); }
+  h2 { font-size:18px; margin-top:28px; }
+</style>
+</head>
+<body>
+  <h1>Meja Akun AI</h1>
+
+  <input id="nama" placeholder="Nama akun, misalnya Flow Utama">
+  <select id="platform">
+    <option value="https://labs.google/fx/tools/flow">Google Flow</option>
+    <option value="https://chatgpt.com">ChatGPT</option>
+    <option value="https://www.dola.com">Dola AI</option>
+    <option value="lain">Platformku (isi link sendiri)</option>
+  </select>
+  <input id="link" placeholder="https://contoh.com" hidden>
+  <button id="tambah" class="utama">Tambah akun</button>
+
+  <div id="daftar"></div>
+
+  <h2>Template prompt</h2>
+  <input id="judul" placeholder="Judul, misalnya Video produk">
+  <textarea id="isi" rows="4" placeholder="Tulis prompt di sini"></textarea>
+  <button id="simpanPrompt" class="utama">Simpan prompt</button>
+  <div id="daftarPrompt"></div>
+
+  <h2>Pindahkan data</h2>
+  <textarea id="data" rows="4" placeholder="Kode data akun"></textarea>
+  <button id="ekspor">Ekspor (salin kode)</button>
+  <button id="impor">Impor dari kode</button>
+
+<script>
+  const el = id => document.getElementById(id);
+  let akun = [];
+  try { akun = JSON.parse(localStorage.getItem('akun')) || []; } catch (e) {}
+
+  function simpan() {
+    try { localStorage.setItem('akun', JSON.stringify(akun)); } catch (e) {}
+  }
+
+  function buat(tag, teks, kelas) {
+    const x = document.createElement(tag);
+    x.textContent = teks;
+    if (kelas) x.className = kelas;
+    return x;
+  }
+
+  function tampilkan() {
+    el('daftar').innerHTML = '';
+    if (akun.length === 0) el('daftar').append(buat('p', 'Belum ada akun. Isi nama lalu tekan Tambah akun.'));
+    akun.forEach((a, i) => {
+      const baris = buat('div', '', 'akun');
+      const info = buat('div', '', 'info');
+      info.append(buat('b', a.nama), buat('small', a.platform));
+
+      const buka = buat('button', 'Buka', 'utama');
+      buka.onclick = () => window.open(a.link, '_blank');
+
+      const hapus = buat('button', 'Hapus');
+      hapus.onclick = () => {
+        if (confirm('Hapus ' + a.nama + '?')) { akun.splice(i, 1); simpan(); tampilkan(); }
+      };
+
+      const ikon = buat('div', a.nama[0].toUpperCase(), 'ikon');
+      const warna = { 'Google Flow': '#1565c0', 'ChatGPT': '#0b7a5c', 'Dola AI': '#c2410c' };
+      if (warna[a.platform]) ikon.style.background = warna[a.platform];
+
+      baris.append(ikon, info, buka, hapus);
+      el('daftar').append(baris);
+    });
+  }
+
+  el('platform').onchange = () => el('link').hidden = el('platform').value !== 'lain';
+
+  el('tambah').onclick = () => {
+    const nama = el('nama').value.trim();
+    const pilihan = el('platform');
+    let link = pilihan.value;
+    let platform = pilihan.options[pilihan.select
