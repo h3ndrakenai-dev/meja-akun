@@ -100,4 +100,94 @@
     const nama = el('nama').value.trim();
     const pilihan = el('platform');
     let link = pilihan.value;
-    let platform = pilihan.options[pilihan.select
+    let platform = pilihan.options[pilihan.selectedIndex].text;
+
+    if (link === 'lain') {
+      link = el('link').value.trim();
+      if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+      platform = link;
+    }
+    if (!nama || !link) { alert('Isi nama akun dan link dulu.'); return; }
+
+    akun.push({ nama, platform, link });
+    simpan();
+    tampilkan();
+    el('nama').value = '';
+    el('link').value = '';
+  };
+
+  let prompt = [];
+  try { prompt = JSON.parse(localStorage.getItem('prompt')) || []; } catch (e) {}
+
+  function simpanDaftarPrompt() {
+    try { localStorage.setItem('prompt', JSON.stringify(prompt)); } catch (e) {}
+  }
+
+  function tampilkanPrompt() {
+    el('daftarPrompt').innerHTML = '';
+    prompt.forEach((p, i) => {
+      const baris = buat('div', '', 'akun');
+      const info = buat('div', '', 'info');
+      info.append(buat('b', p.judul), buat('small', p.isi.slice(0, 60)));
+
+      const salin = buat('button', 'Salin', 'utama');
+      salin.onclick = () => {
+        const kotak = buat('textarea', '');
+        kotak.value = p.isi;
+        document.body.append(kotak);
+        kotak.select();
+        const ok = document.execCommand('copy');
+        kotak.remove();
+        salin.textContent = ok ? 'Tersalin' : 'Gagal';
+        setTimeout(() => salin.textContent = 'Salin', 1500);
+      };
+
+      const hapus = buat('button', 'Hapus');
+      hapus.onclick = () => {
+        if (confirm('Hapus ' + p.judul + '?')) { prompt.splice(i, 1); simpanDaftarPrompt(); tampilkanPrompt(); }
+      };
+
+      baris.append(info, salin, hapus);
+      el('daftarPrompt').append(baris);
+    });
+  }
+
+  el('simpanPrompt').onclick = () => {
+    const judul = el('judul').value.trim();
+    const isi = el('isi').value.trim();
+    if (!judul || !isi) { alert('Isi judul dan prompt dulu.'); return; }
+    prompt.push({ judul, isi });
+    simpanDaftarPrompt();
+    tampilkanPrompt();
+    el('judul').value = '';
+    el('isi').value = '';
+  };
+
+  tampilkanPrompt();
+
+  el('ekspor').onclick = () => {
+    el('data').value = JSON.stringify({ akun, prompt });
+    el('data').select();
+    const ok = document.execCommand('copy');
+    alert(ok ? 'Kode sudah disalin.' : 'Salin kode di kotak secara manual.');
+  };
+
+  el('impor').onclick = () => {
+    try {
+      const masuk = JSON.parse(el('data').value);
+      const baru = Array.isArray(masuk) ? masuk : masuk.akun;
+      const promptBaru = Array.isArray(masuk) ? prompt : masuk.prompt;
+      const sah = Array.isArray(baru) && baru.every(a => a && a.nama && a.platform && /^https?:\/\//i.test(a.link));
+      if (!sah || !Array.isArray(promptBaru) || !promptBaru.every(p => p && p.judul && p.isi)) throw new Error();
+      if (!confirm('Data sekarang akan diganti. Lanjutkan?')) return;
+      akun = baru; prompt = promptBaru; simpan(); simpanDaftarPrompt(); tampilkan(); tampilkanPrompt();
+      alert('Data berhasil diimpor.');
+    } catch (e) {
+      alert('Kode tidak valid. Tempel seluruh kode hasil ekspor.');
+    }
+  };
+
+  tampilkan();
+</script>
+</body>
+</html>
