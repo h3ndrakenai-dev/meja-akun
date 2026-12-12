@@ -1,193 +1,1668 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meja Akun AI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b090d">
+<meta name="description" content="Kenken Studio — PWA offline: daftar akun AI (alias saja), papan alur produksi DUNIA_MK, dan Studio (Character Bible + adegan + FFmpeg).">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kenken">
+<title>Kenken Studio · Papan Alur + Studio DUNIA_MK</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120c10'/%3E%3Cpath d='M14 12h9v16l13-16h11L34 29l14 23H37L26 34l-3 3v15h-9z' fill='%23e34c42'/%3E%3C/svg%3E">
 <style>
-  :root { --latar:#eef3fb; --kartu:#fff; --teks:#14213d; --garis:#c9d6ea; --utama:#2447c6; }
-  @media (prefers-color-scheme: dark) {
-    :root { --latar:#0f1730; --kartu:#1a2445; --teks:#eef3fb; --garis:#33406b; --utama:#5b7cfa; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0 auto; max-width:520px; padding:16px; font-family:system-ui,sans-serif; background:var(--latar); color:var(--teks); }
-  h1 { margin:0 0 16px; padding:24px 20px; font-size:28px; color:#fff; background:var(--utama); border-radius:20px; }
-  input, select, button { font:inherit; padding:12px; border-radius:12px; border:1px solid var(--garis); background:var(--kartu); color:var(--teks); }
-  input, select, textarea { width:100%; margin-bottom:8px; }
-  button { cursor:pointer; }
-  button:active { transform:scale(.96); }
-  .utama { background:var(--utama); border-color:var(--utama); color:#fff; font-weight:700; }
-  #tambah, #simpanPrompt { width:100%; margin-bottom:12px; }
-  .akun { display:flex; align-items:center; gap:8px; background:var(--kartu); padding:12px; margin-top:10px; border-radius:16px; border:1px solid var(--garis); }
-  .ikon { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:12px; color:#fff; font-weight:700; background:#7a3fc4; }
-  .info { flex:1; min-width:0; overflow-wrap:anywhere; }
-  .info small { display:block; opacity:.7; }
-  .akun button { padding:8px 10px; font-size:14px; }
-  textarea { font:inherit; padding:12px; border-radius:12px; border:1px solid var(--garis); background:var(--kartu); color:var(--teks); }
-  h2 { font-size:18px; margin-top:28px; }
+:root{
+  --ink:#08070a; --panel:#121015; --panel2:#191521; --panel3:#241d2e;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
+  --text:#ece7e3; --muted:#a89ea9; --dim:#867c88;
+  --blood:#b3241f; --blood2:#e34c42; --ember:#e8a24a; --bone:#d8cbb6;
+  --good:#54b98c; --warn:#e0b34a; --info:#7aa7d8;
+  --r:14px; --rs:10px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1000px 520px at 12% -12%, rgba(179,36,31,.22), transparent 62%),
+    radial-gradient(760px 460px at 112% 6%, rgba(112,42,96,.16), transparent 60%),
+    linear-gradient(180deg,#0b090d 0%, #08070a 40%, #0a080c 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  -webkit-text-size-adjust:100%; overflow-x:hidden; min-height:100vh;
+}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:.1px}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+code,kbd,pre{font-family:var(--mono)}
+code{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.86em;color:#f0dcd6;overflow-wrap:anywhere;word-break:break-word}
+.kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.top{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  padding:14px 20px;
+  background:linear-gradient(180deg,rgba(10,8,12,.96),rgba(10,8,12,.78));
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(179,36,31,.34);
+}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.sigil{
+  width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;
+  font-weight:800;font-size:16px;letter-spacing:.06em;color:#ffe9e6;
+  background:radial-gradient(circle at 30% 25%, #6d1512, #20090c 70%);
+  border:1px solid rgba(227,76,66,.55);border-radius:13px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 6px 22px -10px rgba(227,76,66,.85);
+}
+.brand h1{font-size:19px;line-height:1.2}
+.topActions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{
+  background:var(--panel2);border:1px solid var(--line2);border-radius:999px;
+  padding:8px 14px;font-size:13px;font-weight:600;color:var(--text);
+  transition:.15s border-color,.15s background,.15s transform;
+}
+.btn:hover{border-color:rgba(227,76,66,.7);background:#221a28}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#8f1e19,#5e1310);border-color:rgba(227,76,66,.6);color:#ffeee9}
+.btn.primary:hover{background:linear-gradient(180deg,#a3241e,#6d1712)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:12px}
+.btn.mini{padding:4px 9px;font-size:11px;border-radius:8px}
+.shell{
+  display:grid;grid-template-columns:306px minmax(0,1fr);gap:18px;
+  padding:18px 20px 30px;align-items:start;max-width:1560px;margin:0 auto;
+}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);box-shadow:0 20px 40px -30px #000}
+.card + .card{margin-top:16px}
+.cardHd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.cardHd h2{font-size:14px;letter-spacing:.02em}
+.cardBd{padding:14px 15px}
+.svc{display:flex;flex-direction:column;gap:8px}
+.svcItem{
+  display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;
+  width:100%;text-align:left;background:var(--panel3);
+  border:1px solid var(--line);border-radius:var(--rs);padding:10px 11px;
+  transition:.15s border-color,.15s background;
+}
+.svcItem:hover{border-color:rgba(227,76,66,.55)}
+.svcItem.on{border-color:rgba(227,76,66,.9);background:linear-gradient(90deg,rgba(179,36,31,.28),rgba(36,29,46,.6))}
+.mono{
+  width:38px;height:38px;display:grid;place-items:center;border-radius:10px;
+  font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--bone);
+  background:#0f0c13;border:1px solid var(--line2);
+}
+.svcItem.on .mono{color:#ffdcd6;border-color:rgba(227,76,66,.6)}
+.svcName{font-size:14px;font-weight:650;line-height:1.25}
+.svcSub{font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:0 0 8px}
+.dot.on{background:var(--good);box-shadow:0 0 8px rgba(84,185,140,.9)}
+.dot.low{background:var(--warn)}
+.dot.off{background:var(--blood2)}
+.sub{margin:-2px 0 10px 0;padding-left:2px;display:flex;flex-direction:column;gap:6px}
+.subRow{
+  display:grid;grid-template-columns:minmax(0,1fr) 74px 58px;gap:8px;align-items:center;
+  background:#100d15;border:1px solid var(--line);border-left:3px solid rgba(227,76,66,.5);
+  border-radius:8px;padding:7px 9px;
+}
+.subRow.pick{border-left-color:var(--good)}
+.subRow.zero{border-left-color:var(--blood2)}
+.subAlias{font-size:12.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.subMeta{font-size:11px;color:var(--dim);margin-top:1px}
+.cred{
+  width:100%;background:#0b090e;border:1px solid var(--line2);border-radius:7px;
+  color:var(--text);padding:5px 7px;font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;min-width:0;
+}
+.cred:focus{outline:none;border-color:rgba(227,76,66,.8)}
+.unit{font-size:10.5px;color:var(--dim);text-align:left;margin-top:2px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5}
+.note b{color:var(--bone);font-weight:650}
+.tagline{
+  display:inline-block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:#f2c4bd;background:rgba(179,36,31,.2);border:1px solid rgba(227,76,66,.4);
+  border-radius:6px;padding:2px 7px;font-weight:700;
+}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.warnBox{background:rgba(224,179,74,.09);border:1px solid rgba(224,179,74,.35);border-radius:var(--rs);padding:10px 12px;font-size:11.8px;color:#f0dfb9;line-height:1.5}
+.warnBox b{color:#ffd88f}
+.okBox{background:rgba(84,185,140,.08);border:1px solid rgba(84,185,140,.35);border-radius:var(--rs);padding:10px 12px;font-size:11.8px;color:#cfe8d9;line-height:1.5}
+.okBox b{color:#a8e6c6}
+.linkRow{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.tabs{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.tab{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13px;font-weight:650;color:var(--muted)}
+.tab.on{color:#ffe7e3;border-color:rgba(227,76,66,.75);background:linear-gradient(180deg,#2c1a22,#1b1218)}
+.tab .cnt{display:inline-block;margin-left:6px;font-size:10.5px;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:999px;padding:1px 6px;color:#f0b9b1}
+.pane{display:none}
+.pane.on{display:block}
+.stageWrap{position:relative}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stages::before{
+  content:"";position:absolute;left:26px;right:26px;top:26px;height:2px;z-index:0;
+  background:linear-gradient(90deg,rgba(227,76,66,.7),rgba(227,76,66,.25) 45%,rgba(227,76,66,.7));
+}
+.stage{
+  position:relative;z-index:1;display:flex;flex-direction:column;gap:5px;align-items:flex-start;
+  background:linear-gradient(180deg,#1a1521,#121015);border:1px solid var(--line2);
+  border-radius:var(--rs);padding:11px 11px 12px;text-align:left;min-height:112px;
+  transition:.15s transform,.15s border-color,.15s box-shadow;
+}
+.stage:hover{transform:translateY(-2px)}
+.stage.on{border-color:rgba(227,76,66,.95);box-shadow:0 0 0 1px rgba(227,76,66,.35),0 16px 34px -22px rgba(227,76,66,.9);background:linear-gradient(180deg,#2a1620,#151019)}
+.stNum{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:12.5px;font-weight:800;color:#0b0810;background:var(--bone);border:2px solid #0b0810}
+.stage.on .stNum{background:linear-gradient(180deg,#f07a6c,#c22a22);color:#fff2ef;border-color:#160d12}
+.stName{font-size:13.5px;font-weight:750;letter-spacing:.02em}
+.stTool{font-size:10.8px;color:#f0b9b1;background:rgba(179,36,31,.22);border:1px solid rgba(227,76,66,.35);padding:1px 6px;border-radius:5px;font-weight:650}
+.stOut{font-size:11.3px;color:var(--muted);line-height:1.4}
+.arrow{position:absolute;right:-9px;top:20px;color:rgba(232,162,74,.9);font-size:13px;z-index:2}
+.stage:last-child .arrow{display:none}
+.detail{margin-top:14px}
+.dHd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(179,36,31,.18),transparent)}
+.dHd h3{font-size:17px}
+.dHd .dNum{font-size:11px;letter-spacing:.16em;color:#f4b7ae;text-transform:uppercase;font-weight:700}
+.dHdRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px;padding:14px 15px}
+.blk{min-width:0}
+.blk h4{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ember);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.blk h4::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--blood2);box-shadow:0 0 8px rgba(227,76,66,.8)}
+ul.li{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.li li{font-size:13.2px;line-height:1.5;color:#e4ded9;padding-left:15px;position:relative;overflow-wrap:anywhere}
+ul.li li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:rgba(216,203,182,.55)}
+ul.li li b{color:#fff;font-weight:650}
+ul.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+ul.chk li{display:flex;gap:9px;align-items:flex-start;font-size:13.2px;color:#e4ded9}
+ul.chk input{margin-top:3px;width:15px;height:15px;accent-color:var(--blood2);flex:0 0 15px}
+.kv{display:flex;flex-direction:column;gap:7px}
+.kv div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:13px;min-width:0}
+.kv dt{color:var(--dim);font-size:11.6px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.kv dd{margin:0;color:#eae5e0;min-width:0;overflow-wrap:anywhere}
+pre.code{
+  margin:0;background:#0a080d;border:1px solid var(--line2);border-radius:9px;
+  padding:11px 12px;font-size:12.2px;line-height:1.6;color:#d7e6d9;overflow-x:auto;white-space:pre;
+}
+.voStrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:7px}
+.voChip{background:#100d15;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:11.4px;line-height:1.35}
+.voChip b{display:block;font-size:12.5px;color:#ffd9d2;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.voChip.host{border-color:rgba(84,185,140,.5);background:rgba(84,185,140,.08)}
+.voChip.host b{color:#a8e6c6}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-size:12px;background:#141119;border:1px solid var(--line2);border-radius:999px;padding:5px 10px;color:#e7e2dd}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;padding:14px 15px}
+.fact{background:#100d15;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0}
+.fact .fk{font-size:10.6px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.fact .fv{font-size:13.4px;font-weight:650;margin-top:4px;line-height:1.4;color:#fff}
+.fact .fm{font-size:11.4px;color:var(--muted);margin-top:3px;line-height:1.4}
+table.proj{width:100%;border-collapse:collapse;font-size:13px}
+table.proj th{text-align:left;font-size:10.8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:9px 12px;border-bottom:1px solid var(--line2);font-weight:700}
+table.proj td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.proj tr:last-child td{border-bottom:none}
+table.proj td .code{font-weight:750;color:#ffd9d2}
+select.sel{background:#0b090e;border:1px solid var(--line2);border-radius:7px;color:var(--text);padding:5px 7px;font-size:12.4px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid;font-weight:700;letter-spacing:.02em}
+.badge.b1{color:#f6c9c4;border-color:rgba(227,76,66,.5);background:rgba(179,36,31,.16)}
+.badge.b2{color:#f0d9b0;border-color:rgba(232,162,74,.45);background:rgba(232,162,74,.12)}
+.badge.b3{color:#c8d9f0;border-color:rgba(122,167,216,.45);background:rgba(122,167,216,.12)}
+.badge.b4{color:#cfe8d9;border-color:rgba(84,185,140,.45);background:rgba(84,185,140,.12)}
+.badge.b5{color:#e3d3f2;border-color:rgba(180,140,220,.45);background:rgba(180,140,220,.12)}
+.acctHead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 15px;border-bottom:1px solid var(--line)}
+.acctHead .mono{width:44px;height:44px;flex:0 0 44px;font-size:13px}
+.acctHead h3{font-size:16px}
+.acctHead .sub2{font-size:12px;color:var(--muted);margin-top:3px}
+.right{text-align:right;font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;padding:22px 16px;overflow-y:auto}
+.modal.on{display:flex}
+.modal .bg{position:fixed;inset:0;background:rgba(4,3,6,.78);backdrop-filter:blur(3px)}
+.box{position:relative;max-width:780px;width:100%;background:linear-gradient(180deg,#1a1521,#100d14);border:1px solid rgba(227,76,66,.4);border-radius:var(--r);box-shadow:0 40px 80px -30px #000}
+.box .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.box .hd h3{font-size:16px}
+.box .bd{padding:15px 16px}
+.x{background:transparent;border:1px solid var(--line2);border-radius:8px;width:32px;height:32px;font-size:16px;line-height:1;color:var(--muted);flex:0 0 32px}
+.x:hover{border-color:rgba(227,76,66,.8);color:#fff}
+ol.sec{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:13.4px;color:#e6e0db}
+ol.sec b{color:#fff}
+footer.foot{margin-top:20px;padding:16px 20px 34px;text-align:center;color:var(--dim);font-size:12.2px;line-height:1.6;border-top:1px solid var(--line)}
+footer.foot b{color:#f0b9b1}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
+  background:#2a1620;border:1px solid rgba(227,76,66,.7);color:#ffe7e3;
+  padding:9px 16px;border-radius:999px;font-size:12.6px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.2s;z-index:90;box-shadow:0 16px 40px -18px #000;max-width:92vw;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.stageFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 15px;border-top:1px solid var(--line)}
+/* ---------- studio ---------- */
+.fieldGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px}
+label.fl{display:block;font-size:10.6px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:5px}
+.inp,textarea.ta{width:100%;background:#0b090e;border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:8px 10px;font-size:13.2px;font-family:inherit;min-width:0}
+textarea.ta{min-height:92px;line-height:1.55;resize:vertical}
+.inp:focus,select.sel:focus,textarea.ta:focus{outline:none;border-color:rgba(227,76,66,.8)}
+.castGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:13px;padding:14px 15px}
+.cast{background:#100d15;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.castHd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:9px}
+.castHd .inp{max-width:150px}
+.angles{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:7px;margin:6px 0 10px}
+.slot{position:relative;background:#0c0a10;border:1px dashed var(--line2);border-radius:9px;padding:6px;text-align:center;overflow:hidden;min-width:0}
+.slot.filled{border-style:solid;border-color:rgba(84,185,140,.6)}
+.slot .thumb{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px;display:block;background:#000}
+.slot .ph{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:6px;background:repeating-linear-gradient(135deg,#151119,#151119 6px,#1b1620 6px,#1b1620 12px);color:#7d7280;font-size:17px}
+.slot .lbl{font-size:9.4px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-top:4px}
+.slot .fn{font-size:9.6px;color:#f0cfc9;margin-top:2px;overflow-wrap:anywhere;line-height:1.25}
+.slot input[type=file]{position:absolute;left:0;top:0;width:100%;height:64px;opacity:0;cursor:pointer;border:0}
+.castKv{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px;margin-bottom:9px}
+.sceneCard{background:#100d15;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.sceneCard + .sceneCard{margin-top:11px}
+.sceneHd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:9px}
+.sceneCode{font-family:var(--mono);font-weight:700;color:#ffd9d2;font-size:12.8px;letter-spacing:.02em;overflow-wrap:anywhere}
+.sceneGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:9px;margin-bottom:9px}
+.sceneGrid .num{width:100%;background:#0b090e;border:1px solid var(--line2);border-radius:7px;color:var(--text);padding:6px 8px;font-size:12.6px;min-width:0;font-variant-numeric:tabular-nums}
+.rowBetween{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.barWrap{height:7px;background:#0b090e;border:1px solid var(--line);border-radius:5px;overflow:hidden;min-width:120px;flex:1 1 120px}
+.barWrap i{display:block;height:100%;background:linear-gradient(90deg,#b3241f,#e8a24a)}
+.a2hs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1180px){
+  .stages{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stages::before{display:none}
+  .arrow{display:none}
+}
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:14px}
+  .top{padding:12px 14px}
+}
+@media (max-width:620px){
+  .stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2,.castGrid{grid-template-columns:minmax(0,1fr)}
+  .kv div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .brand h1{font-size:16px}
+  .subRow{grid-template-columns:minmax(0,1fr) 64px 50px}
+  .topActions{width:100%}
+  .topActions .btn{flex:1 1 auto;text-align:center}
+}
+@media print{
+  .top,.tab,.btn,.linkRow{break-inside:avoid}
+  body{background:#0a080c}
+}
 </style>
 </head>
 <body>
-  <h1>Meja Akun AI</h1>
 
-  <input id="nama" placeholder="Nama akun, misalnya Flow Utama">
-  <select id="platform">
-    <option value="https://labs.google/fx/tools/flow">Google Flow</option>
-    <option value="https://chatgpt.com">ChatGPT</option>
-    <option value="https://www.dola.com">Dola AI</option>
-    <option value="lain">Platformku (isi link sendiri)</option>
-  </select>
-  <input id="link" placeholder="https://contoh.com" hidden>
-  <button id="tambah" class="utama">Tambah akun</button>
+<header class="top">
+  <div class="brand">
+    <div class="sigil">KS</div>
+    <div>
+      <p class="kicker">Kenken Studio · PWA offline · DUNIA_MK</p>
+      <h1>Kenken Studio</h1>
+    </div>
+  </div>
+  <div class="topActions">
+    <button class="btn ghost" data-open="secModal">🔒 Catatan Aman</button>
+    <button class="btn ghost" data-open="promptModal">Prompt.txt</button>
+    <button class="btn" id="installBtn" hidden>⤓ Pasang aplikasi</button>
+    <button class="btn primary" id="copyAll">Salin Ringkasan Alur</button>
+  </div>
+</header>
 
-  <div id="daftar"></div>
+<main class="shell">
 
-  <h2>Template prompt</h2>
-  <input id="judul" placeholder="Judul, misalnya Video produk">
-  <textarea id="isi" rows="4" placeholder="Tulis prompt di sini"></textarea>
-  <button id="simpanPrompt" class="utama">Simpan prompt</button>
-  <div id="daftarPrompt"></div>
+  <!-- ============ SIDEBAR ============ -->
+  <aside>
+    <section class="card">
+      <div class="cardHd">
+        <h2>AKUN &amp; LAYANAN</h2>
+        <span class="tagline">alias saja</span>
+      </div>
+      <div class="cardBd">
+        <div class="svc" id="svcList"></div>
+        <div class="hr"></div>
+        <div class="rowBetween">
+          <span class="kicker" style="font-size:10px">Total kredit tercatat</span>
+          <span style="font-weight:750;color:#ffd9d2;font-variant-numeric:tabular-nums" id="credTotal">0</span>
+        </div>
+        <div class="note" style="margin-top:6px">Kredit diisi <b>manual</b> olehku, bukan realtime dari layanan mana pun. Angka di sini cuma patokan sisa kuota.</div>
+        <div class="linkRow">
+          <button class="btn mini" id="openChrome">Buka tab Chrome (Flow / AI Studio)</button>
+          <button class="btn mini ghost" id="resetCred">Reset kredit contoh</button>
+        </div>
+      </div>
+    </section>
 
-  <h2>Pindahkan data</h2>
-  <textarea id="data" rows="4" placeholder="Kode data akun"></textarea>
-  <button id="ekspor">Ekspor (salin kode)</button>
-  <button id="impor">Impor dari kode</button>
+    <section class="card">
+      <div class="cardHd"><h2>STATUS PENGERJAAN</h2></div>
+      <div class="cardBd">
+        <div class="kv" id="sideStatus"></div>
+      </div>
+    </section>
 
+    <section class="card">
+      <div class="cardHd"><h2>OFFLINE &amp; PASANG</h2></div>
+      <div class="cardBd">
+        <div class="kv" id="pwaStatus"></div>
+        <div class="linkRow">
+          <button class="btn mini" id="chkUpdate">Cek pembaruan</button>
+          <button class="btn mini ghost" data-open="installModal">Cara pasang di hp</button>
+        </div>
+        <div class="note" style="margin-top:8px" id="a2hsHint">Setelah terpasang, halaman ini jalan <b>offline</b> — semua tetap bisa dibuka tanpa internet.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardHd"><h2>DATA &amp; KEAMANAN</h2></div>
+      <div class="cardBd">
+        <div class="warnBox">
+          <b>localStorage aktif di perangkat ini.</b> Isinya cuma alias + angka kredit manual + catatan alur.
+          Jangan pernah menaruh rahasia login apa pun di sini maupun di GitHub Pages.
+          localStorage <b>bukan tempat aman</b> di perangkat bersama.
+        </div>
+        <div class="linkRow">
+          <button class="btn mini" data-open="secModal">Buka panduan keamanan</button>
+          <button class="btn mini ghost" id="wipeData">Hapus semua data lokal</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <section>
+    <div class="tabs">
+      <button class="tab on" data-tab="pipeline">Pipeline DUNIA_MK</button>
+      <button class="tab" data-tab="studio">Studio <span class="cnt" id="cntStudio">0</span></button>
+      <button class="tab" data-tab="account">Ruang Kerja Akun</button>
+      <button class="tab" data-tab="checklist">Checklist <span class="cnt" id="cntChk">0/15</span></button>
+    </div>
+
+    <!-- ---- PIPELINE ---- -->
+    <div class="pane on" id="pane-pipeline">
+      <section class="card">
+        <div class="cardHd">
+          <h2>PIPELINE · 5 TAHAP (NASKAH → UPLOAD)</h2>
+          <span class="note" style="font-size:11.5px">klik salah satu tahap untuk buka detailnya</span>
+        </div>
+        <div class="cardBd">
+          <div class="stageWrap"><div class="stages" id="stages"></div></div>
+        </div>
+      </section>
+
+      <section class="card detail" id="stageCard">
+        <div class="dHd">
+          <div>
+            <p class="dNum" id="dNum">TAHAP 01</p>
+            <h3 id="dTitle">Naskah</h3>
+          </div>
+          <div class="dHdRight">
+            <span class="badge b1" id="dTool">Antigravity</span>
+            <button class="btn mini" id="copyStage">Salin tahap ini</button>
+          </div>
+        </div>
+        <div class="grid2" id="dBody"></div>
+        <div class="stageFoot">
+          <span class="note" id="dHint"></span>
+          <span style="display:flex;gap:7px">
+            <button class="btn mini ghost" id="prevStage">← Tahap sebelumnya</button>
+            <button class="btn mini" id="nextStage">Tahap berikutnya →</button>
+          </span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHd"><h2>FAKTA KUNCI SEKALI LIHAT</h2><span class="tagline">buat inget tanpa dijelasin</span></div>
+        <div class="facts">
+          <div class="fact"><p class="fk">Voice default</p><p class="fv">Riko · Narration</p><p class="fm">confident, clear, deep pitch + expression tags <code>&lt;gasp&gt;</code> <code>&lt;laugh&gt;</code></p></div>
+          <div class="fact"><p class="fk">Model TTS</p><p class="fv">gemini-3.0-flash-tts</p><p class="fm">Google AI Studio → Playground (suara BUKAN dari Flow)</p></div>
+          <div class="fact"><p class="fk">Urutan VO</p><p class="fv">01 → 14</p><p class="fm">nomor file = urutan rangkai FFmpeg</p></div>
+          <div class="fact"><p class="fk">Kode nama gambar</p><p class="fv">BDPS_EP1_P3_S2</p><p class="fm">prefix = inisial proyek (DTA, BDPS) _EP episode _P paragraf _S scene</p></div>
+          <div class="fact"><p class="fk">Rasio aset</p><p class="fv">16:9 · PNG ±1376×7xx</p><p class="fm">realistis, latar polos netral, wajah lokal Indonesia, tanpa teks/watermark</p></div>
+          <div class="fact"><p class="fk">Komposisi render</p><p class="fv">65% gambar + 35% siluet</p><p class="fm">siluet horor 2D dibuat via coding, dinamis &amp; tidak berulang</p></div>
+          <div class="fact"><p class="fk">Output video</p><p class="fv">1080p · 29 fps</p><p class="fm">H.264 yuv420p + AAC 48kHz stereo, landscape, tanpa subtitle</p></div>
+          <div class="fact"><p class="fk">Contoh hasil nyata</p><p class="fv">28:28 · 358,8 MB</p><p class="fm"><code>..._FINAL.mp4</code> — file besar dipecah <code>.part01/.part02</code></p></div>
+          <div class="fact"><p class="fk">Folder kerja</p><p class="fv">aset voiceover dan host · aset media cerita</p><p class="fm">dua folder itu yang jadi bahan render</p></div>
+          <div class="fact"><p class="fk">Skill yang dipakai</p><p class="fv">long-story · motion-graphics</p><p class="fm"><code>long-story-and-prompt-generator-nalarka</code> + <code>motion-graphics-by-nalarka</code></p></div>
+          <div class="fact"><p class="fk">Host</p><p class="fv">Hendra ±10 detik</p><p class="fm">intro, jeda tengah, outro &amp; CTA — full screen, audio asli</p></div>
+          <div class="fact"><p class="fk">Kanal</p><p class="fv">@dunia_mk</p><p class="fm">thumbnail + judul + deskripsi otomatis dari Antigravity</p></div>
+          <div class="fact"><p class="fk">Karakter kunci</p><p class="fv">BRIEFING 0 · Character Bible</p><p class="fm">foto multi-sudut + deskripsi kata per kata → wajah konsisten di semua adegan</p></div>
+          <div class="fact"><p class="fk">Klip generator</p><p class="fv">±10 detik / klip</p><p class="fm">1 adegan = 1 klip, rakit lagi jadi film utuh pakai FFmpeg/CapCut</p></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHd"><h2>PROYEK / CERITA (contoh, bisa diubah)</h2><span class="note" style="font-size:11.5px">status nyangkut di localStorage perangkat ini</span></div>
+        <div style="overflow-x:auto">
+          <table class="proj">
+            <thead><tr><th>Kode</th><th>Judul cerita</th><th>Tahap sekarang</th><th>Catatan</th></tr></thead>
+            <tbody id="projBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---- STUDIO ---- -->
+    <div class="pane" id="pane-studio">
+      <section class="card">
+        <div class="cardHd">
+          <h2>STUDIO DUNIA_MK · 1 PROYEK</h2>
+          <span class="tagline">hanya teks, tanpa file ke server</span>
+        </div>
+        <div class="cardBd">
+          <div class="fieldGrid">
+            <div><label class="fl" for="pJudul">Judul cerita</label><input class="inp" id="pJudul" type="text" placeholder="Bayang di Balik Peta Saranjana"></div>
+            <div><label class="fl" for="pPrefix">Kode / prefix</label><input class="inp" id="pPrefix" type="text" placeholder="BDPS" maxlength="8"></div>
+            <div><label class="fl" for="pRasio">Rasio</label><select class="sel" id="pRasio"><option value="16:9">16:9 (landscape)</option><option value="9:16">9:16 (shorts / vertical)</option></select></div>
+            <div><label class="fl" for="pDurasi">Target durasi (menit)</label><input class="inp" id="pDurasi" type="number" min="1" max="180" step="1" placeholder="40"></div>
+            <div><label class="fl" for="pBasa">Bahasa</label><input class="inp" id="pBasa" type="text" placeholder="Indonesia"></div>
+            <div><label class="fl" for="pEp">Jumlah episode</label><input class="inp" id="pEp" type="number" min="1" max="20" step="1" placeholder="9"></div>
+          </div>
+          <div class="linkRow"><button class="btn mini primary" id="saveProj">Simpan proyek</button><button class="btn mini" id="copyProj">Salin brief proyek</button></div>
+          <div class="note" style="margin-top:9px">Isian ini tersimpan di perangkat (localStorage). Sinkronkan <b>kode/prefix</b> dengan tabel proyek di tab Pipeline supaya kode nama gambar dan klip tetap sama.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHd">
+          <h2>CHARACTER BIBLE · BRIEFING 0</h2>
+          <span class="note" style="font-size:11.5px">kunci wajah tokoh biar konsisten di semua adegan</span>
+        </div>
+        <div class="cardBd" style="padding-bottom:0">
+          <div class="rowBetween">
+            <span class="note">Tiap tokoh: <b>nama alias</b> + <b>slot foto multi-sudut</b> (depan, samping, tiga perempat, belakang, ekspresi) + <b>deskripsi kata per kata</b>. Foto cuma <b>pratinjau lokal</b> di browser — tidak pernah diunggah, tidak disimpan sebagai data gambar.</span>
+            <span style="display:flex;gap:7px;flex-wrap:wrap">
+              <button class="btn mini primary" id="addChar">+ Tambah tokoh</button>
+              <button class="btn mini" id="copyAllBrief">Salin semua BRIEFING 0</button>
+            </span>
+          </div>
+          <div class="warnBox" style="margin-top:11px">
+            <b>Batas penting:</b> yang tersimpan cuma <b>nama file</b> fotonya (contoh <code>raka_depan.png</code>). Foto aslinya <b>simpan di folder HP-mu</b>, mis. <code>DCIM/Kenken/raka/</code> — jangan di-commit ke GitHub Pages. Saat halaman dibuka lagi, pilih ulang file untuk melihat pratinjau.
+          </div>
+        </div>
+        <div class="castGrid" id="castGrid"></div>
+        <div class="stageFoot">
+          <span class="note" id="castStat"></span>
+          <button class="btn mini ghost" id="resetCast">Pulihkan daftar contoh</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHd">
+          <h2>DAFTAR ADEGAN · 1 ADEGAN = 1 KLIP ±10 DETIK</h2>
+          <span class="note" style="font-size:11.5px" id="sceneStat"></span>
+        </div>
+        <div class="cardBd">
+          <div class="rowBetween" style="margin-bottom:11px">
+            <span class="note">Kode nama klip otomatis dari prefix proyek. Ganti adegan yang jelek dengan prompt <b>diperbaiki</b> (jangan prompt identik).</span>
+            <span style="display:flex;gap:7px;flex-wrap:wrap">
+              <button class="btn mini primary" id="addScene">+ Tambah adegan</button>
+              <button class="btn mini" id="copyAllScenes">Salin semua prompt</button>
+              <button class="btn mini ghost" id="resetScenes">Pulihkan contoh</button>
+            </span>
+          </div>
+          <div class="rowBetween" style="gap:10px;margin-bottom:12px">
+            <span class="note" style="flex:1 1 200px">Progres klip</span>
+            <span class="barWrap"><i id="sceneBar" style="width:0%"></i></span>
+            <span class="note" id="scenePct" style="min-width:92px;text-align:right">0/0 · 0%</span>
+          </div>
+          <div id="sceneList"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHd"><h2>RAKIT KLIP · FFmpeg (siap copy)</h2><span class="tagline">jalankan di PC / Antigravity</span></div>
+        <div class="cardBd">
+          <p class="note" style="margin-bottom:9px">Generator video menghasilkan klip pendek ±10 detik. Blok di bawah sudah memakai <b>prefix proyekmu</b> — tinggal salin, sesuaikan nama folder, jalankan.</p>
+          <h4 style="font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ember);margin-bottom:7px">Windows (CMD) — rangkai klip jadi film utuh</h4>
+          <pre class="code" id="ffWin"></pre>
+          <div class="linkRow"><button class="btn mini primary" data-copytext="ffWin">Salin blok Windows</button></div>
+          <div class="hr"></div>
+          <h4 style="font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ember);margin-bottom:7px">Linux / macOS (Terminal) — versi sama</h4>
+          <pre class="code" id="ffUnix"></pre>
+          <div class="linkRow"><button class="btn mini" data-copytext="ffUnix">Salin blok Linux</button></div>
+          <div class="hr"></div>
+          <h4 style="font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ember);margin-bottom:7px">Kalau hasil render dikirim sebagai .part</h4>
+          <pre class="code" id="joinTxt">cd /d D:\yt\judul_cerita
+copy /b NAMA_FINAL.part01+NAMA_FINAL.part02 NAMA_FINAL.mp4
+del NAMA_FINAL.part01 NAMA_FINAL.part02</pre>
+          <div class="linkRow"><button class="btn mini" data-copytext="joinTxt">Salin perintah gabung</button><button class="btn mini ghost" data-open="promptModal">Buka template Prompt.txt</button></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---- ACCOUNT ---- -->
+    <div class="pane" id="pane-account">
+      <section class="card" id="acctCard">
+        <div class="acctHead" id="acctHead"></div>
+        <div class="grid2" id="acctBody"></div>
+        <div class="stageFoot">
+          <span class="note">Tombol “buka” hanya placeholder — halaman statis ini tidak bisa nyimpen login. Login sungguhan selalu dibuka di tab Chrome eksternal.</span>
+          <button class="btn mini primary" id="openChrome2">Salin daftar URL Chrome</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---- CHECKLIST ---- -->
+    <div class="pane" id="pane-checklist">
+      <section class="card">
+        <div class="cardHd"><h2>CHECKLIST SATU VIDEO DARI NOL SAMPAI UPLOAD</h2><button class="btn mini ghost" id="clearChk">Kosongkan</button></div>
+        <div class="cardBd" id="chkBody"></div>
+        <div class="stageFoot"><span class="note" id="chkProgress"></span><button class="btn mini" id="copyChk">Salin checklist</button></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <b>Kenken Studio</b> — daftar akun + papan alur + studio DUNIA_MK. Foto halaman ini untuk mengingat alur tanpa menjelaskan ulang.<br>
+  Semua nama akun, angka kredit, tokoh, dan folder di halaman ini alias/fiktif. Tidak ada rahasia login yang disimpan, dan halaman ini tidak mengirim data ke mana pun.
+</footer>
+
+<!-- ============ MODALS ============ -->
+<div class="modal" id="secModal">
+  <div class="bg" data-close></div>
+  <div class="box">
+    <div class="hd"><h3>🔒 Panduan keamanan singkat</h3><button class="x" data-close>×</button></div>
+    <div class="bd">
+      <ol class="sec">
+        <li><b>Jangan taruh rahasia di GitHub Pages.</b> Kata sandi, kunci API, kode sesi, dan kode pemulihan tidak boleh ditulis di file HTML/JS repo publik — siapa pun bisa melihat sumber halaman.</li>
+        <li><b>Pakai alias.</b> Nama akun di dashboard ini sengaja disamarkan (<code>flow-utama-01</code>, <code>aistudio-utama</code>, <code>antigravity-pc</code>), jadi halaman tetap aman kalau difoto atau dibagikan.</li>
+        <li><b>localStorage bukan brankas.</b> Isinya nempel di browser perangkat itu; di perangkat bersama siapa pun yang buka browser yang sama bisa membacanya. Aman untuk kredit manual &amp; status, tidak untuk login.</li>
+        <li><b>Tanpa koneksi keluar.</b> Halaman ini tidak memanggil API layanan mana pun, tidak ada analitik, tidak ada pengiriman isianmu ke server. Semua cuma di perangkat.</li>
+        <li><b>Foto Character Bible tidak diunggah.</b> Yang tersimpan cuma <b>nama file</b>. Pratinjau dibuat sementara di memori browser lewat <code>objectURL</code> dan hilang saat halaman ditutup. Simpan foto di folder HP-mu.</li>
+        <li><b>Login selalu di tab Chrome eksternal.</b> Halaman statis tidak bisa (dan tidak boleh) menyematkan sesi Flow / AI Studio / YouTube. Studio ini cuma pintas + catatan + generator prompt.</li>
+        <li><b>Kredit diisi manual.</b> Angka ditulis sendiri setelah cek di layanan, jadi tidak ada kunci koneksi yang dibutuhkan.</li>
+        <li><b>Mau bersihkan?</b> Tombol <b>Hapus semua data lokal</b> di sidebar menghapus seluruh isian di perangkat ini. Kredensial asli taruh di password manager sungguhan.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="installModal">
+  <div class="bg" data-close></div>
+  <div class="box">
+    <div class="hd"><h3>⤓ Pasang Kenken Studio di layar hp / tablet</h3><button class="x" data-close>×</button></div>
+    <div class="bd">
+      <ol class="sec">
+        <li><b>Chrome Android / tablet:</b> buka URL GitHub Pages-mu → ketuk <b>⋮</b> (tiga titik) → <b>Add to Home screen</b> / <b>Tambahkan ke layar utama</b> → <b>Install</b>.</li>
+        <li><b>iPad / iPhone (Safari):</b> buka halaman → ketuk ikon <b>Bagikan</b> → <b>Add to Home Screen</b>.</li>
+        <li><b>Komputer (Chrome/Edge):</b> klik ikon <b>install</b> di ujung kanan address bar, atau <b>⋮ → Install Kenken Studio</b>.</li>
+        <li><b>Setelah terpasang:</b> ikon Kenken Studio muncul di layar, terbuka tanpa bar alamat, dan tetap jalan <b>offline</b> karena service worker sudah menyimpan semua aset.</li>
+        <li><b>Update:</b> tidak perlu kirim ulang file apa pun ke hp. Aku ganti file di repo → halaman otomatis ikut versi baru saat ada koneksi.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="promptModal">
+  <div class="bg" data-close></div>
+  <div class="box">
+    <div class="hd"><h3>Template <code>Prompt.txt</code> · render di Antigravity</h3><button class="x" data-close>×</button></div>
+    <div class="bd">
+      <p class="note" style="margin-bottom:9px">Ganti 2 placeholder di baris 1–2: <code>[FOLDER]</code> = path folder aset proyek, <code>/[SKILL]</code> = <code>motion-graphics-by-nalarka</code>. Lalu paste ke Antigravity, Enter, tinggal tunggu 1 MP4 utuh.</p>
+<pre class="code" id="promptTxt">[FOLDER]
+/[SKILL]
+
+Semua aset siap. Render jadi SATU video utuh untuk kanal DUNIA_MK.
+
+KONSEP
+- Perpaduan gambar cerita (±65%) + animasi 2D siluet horor (±35%) supaya tidak terasa slideshow.
+- Karakter siluet dibuat via coding: dinamis, variatif, tidak berulang, relevan dengan adegan.
+- Tiap gambar diberi gerakan kamera pelan (jangan stagnan) + efek motion graphic seram.
+- Transisi halus, dramatis, seram.
+- Gambar yang tidak lengkap/salah: abaikan, isi bagian kosongnya dengan animasi siluet.
+
+STRUKTUR
+- Urutan mengikuti voice-over di folder "aset voiceover dan host" (VO 01-14).
+- Video host sudah disisipkan: host tampil full screen dengan audio aslinya.
+- Bumper singkat perkenalan karakter sebelum EPISODE 1 (pakai face reference + sfx).
+- Motion graphic judul episode berikutnya di tiap perpindahan episode.
+- Character Bible (BRIEFING 0) jadi acuan wajah: tokoh tidak boleh ganti muka antar adegan.
+
+AUDIO
+- Tanpa subtitle.
+- Voice-over paling jelas dan paling depan.
+- SFX + musik latar misteri/horor looping (referensi musik sudah ada di folder), tidak menumpuk VO.
+
+ASET
+- Gambar sudah dinamai sesuai kode prompt Flow: PREFIX_EP[ep]_P[paragraf]_S[scene].
+- Klip generator ±10 detik dirakit dengan blok FFmpeg di tab Studio.
+- Wajah referensi tokoh ada di folder yang sama.
+
+OUTPUT
+- Long video landscape, 1080p, 29 fps.
+- Kalau file terlalu besar, kirim sebagai .part01/.part02 beserta perintah gabungnya.</pre>
+      <div class="linkRow"><button class="btn mini primary" data-copytext="promptTxt">Salin Prompt.txt</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Tersalin ✓</div>
 <script>
-  const el = id => document.getElementById(id);
-  let akun = [];
-  try { akun = JSON.parse(localStorage.getItem('akun')) || []; } catch (e) {}
+"use strict";
+/* =========================================================
+   KENKEN STUDIO  ·  v1 (PWA)
+   Daftar akun AI (alias) + papan alur DUNIA_MK + Studio (Character Bible & adegan)
+   Semua data di bawah = alias / contoh fiktif. Tidak ada rahasia login.
+   Tidak ada permintaan jaringan keluar: tidak ada fetch ke API layanan,
+   tidak ada analitik, tidak ada pengiriman isian pengguna ke mana pun.
+   ========================================================= */
+var APP   = "Kenken Studio";
+var KEY   = "kenken-studio-v1";
+var SWVER = "kenken-studio-v1";
 
-  function simpan() {
-    try { localStorage.setItem('akun', JSON.stringify(akun)); } catch (e) {}
+var SERVICES = [
+  {
+    id:"flow", mono:"FL", name:"Flow (Google Flow)", dot:"on",
+    sub:"pabrik aset visual + klip ±10 detik", stage:3,
+    url:"https://labs.google/fx/tools/flow",
+    accounts:[
+      {alias:"flow-utama-01", meta:"profil A · generate gambar adegan", cred:312},
+      {alias:"flow-cadangan-02", meta:"profil B · hemat kuota", cred:96},
+      {alias:"flow-baru-03", meta:"profil C · belum diklaim", cred:0}
+    ],
+    blocks:[
+      {h:"Buat apa", items:[
+        "Tempel tiap blok <b>BRIEFING</b> dari file <code>prompt-flow-agent-&lt;judul&gt;.md</code> (atau dari tab Studio di halaman ini).",
+        "<b>BRIEFING 0</b> = wajah referensi tokoh (Character Bible). <b>BRIEFING EPISODE 1..9</b> = gambar adegan cerita.",
+        "Hasil: PNG rasio <b>16:9</b> (±1376×7xx), masuk folder <code>aset media cerita</code>."
+      ]},
+      {h:"Aturan gambar", items:[
+        "Rasio <b>16:9</b> (atau <b>9:16</b> kalau proyek vertical), foto realistis, latar polos netral.",
+        "Wajah lokal Indonesia autentik, <b>harus sama persis</b> dengan Character Bible.",
+        "<b>Tanpa teks</b> dan tanpa watermark."
+      ]},
+      {h:"Tokoh referensi", chips:["raka","pakdarma","sari","banghendro","mbahLasmi","bima","host: hendra","host: bumurni"]}
+    ],
+    notes:["Kuota Flow cepat turun karena ratusan gambar per cerita. Cek sisa kuota di halaman Flow, lalu tulis angkanya di kolom kredit di sidebar. Generate video ada kuota harian, jangan diborong."]
+  },
+  {
+    id:"aistudio", mono:"AI", name:"Google AI Studio", dot:"on",
+    sub:"Gemini 3.0 Flash TTS · voice Riko", stage:2,
+    url:"https://aistudio.google.com/",
+    accounts:[
+      {alias:"aistudio-utama", meta:"Playground · gemini-3.0-flash-tts", cred:180},
+      {alias:"aistudio-kedua", meta:"cadangan kalau rate limit", cred:40}
+    ],
+    blocks:[
+      {h:"Setting yang dipakai", kv:[
+        ["Model","<code>gemini-3.0-flash-tts</code>"],
+        ["Voice","<b>Riko</b> — confident, clear, deep pitch"],
+        ["Mode","Narration"],
+        ["Expression","pakai tag <code>&lt;gasp&gt;</code>, <code>&lt;laugh&gt;</code>"]
+      ]},
+      {h:"Hasil", items:[
+        "Tiap bagian naskah jadi 1 file audio bernomor <b>01–14</b>.",
+        "Disimpan di folder <code>aset voiceover dan host</code>.",
+        "Nomor urut itu yang dipakai FFmpeg untuk merangkai cerita."
+      ]}
+    ],
+    notes:["Suara sengaja BUKAN dari Flow. Flow cuma gambar; voice-over dari AI Studio."]
+  },
+  {
+    id:"antigravity", mono:"AG", name:"Antigravity", dot:"on",
+    sub:"naskah + render FFmpeg", stage:4,
+    url:"",
+    accounts:[
+      {alias:"antigravity-pc", meta:"mesin kerja · D:\\yt", cred:0},
+      {alias:"antigravity-laptop", meta:"cadangan", cred:0}
+    ],
+    blocks:[
+      {h:"Skill yang dipakai", items:[
+        "<code>long-story-and-prompt-generator-nalarka</code> → naskah + prompt Flow.",
+        "<code>motion-graphics-by-nalarka</code> → render FFmpeg jadi 1 MP4 utuh."
+      ]},
+      {h:"Folder kerja contoh", items:[
+        "<code>C:\\Users\\KEN\\.gemini\\antigravity\\scratch\\&lt;judul&gt;</code>",
+        "<code>D:\\yt\\&lt;judul&gt;\\aset voiceover dan host</code>",
+        "<code>D:\\yt\\&lt;judul&gt;\\aset media cerita</code>"
+      ]}
+    ],
+    notes:["Render butuh mesin lokal + FFmpeg. Ini tahap yang belum bisa jalan penuh dari tablet."]
+  },
+  {
+    id:"yt", mono:"YT", name:"YouTube Studio", dot:"low",
+    sub:"kanal DUNIA_MK", stage:5,
+    url:"https://youtube.com/@dunia_mk",
+    accounts:[
+      {alias:"dunia-mk", meta:"kanal horor · @dunia_mk", cred:0}
+    ],
+    blocks:[
+      {h:"Yang dikerjakan di sini", items:[
+        "Upload MP4 hasil render (<code>..._FINAL.mp4</code>).",
+        "Tempel thumbnail, judul, dan deskripsi yang sudah dibuatkan Antigravity.",
+        "Cek retensi 30 detik pertama → bahan koreksi hook cerita berikutnya."
+      ]},
+      {h:"Kanal", kv:[["Handle","<b>@dunia_mk</b>"],["Tema","cerita horor / storytelling"],["Target","±40 menit per video (contoh jadi: 28:28)"]]}
+    ],
+    notes:["Target kanal: lebih banyak penonton dan penonton betah. Evaluasi dari hook + retensi."]
   }
+];
 
-  function buat(tag, teks, kelas) {
-    const x = document.createElement(tag);
-    x.textContent = teks;
-    if (kelas) x.className = kelas;
-    return x;
+var STAGES = [
+  {
+    n:1, name:"NASKAH", tool:"Antigravity", badge:"b1",
+    short:"file .md + prompt Flow",
+    hint:"Ini pangkal semuanya. Naskah yang kepotong per bagian → langsung jadi 14 file voice-over.",
+    blocks:[
+      {h:"Alat & skill", items:[
+        "Kerja di <b>Antigravity</b>, skill <code>long-story-and-prompt-generator-nalarka</code>.",
+        "Perintah awal cukup: tema + durasi target (±40 menit) + jumlah episode (9)."
+      ]},
+      {h:"Hasil 2 file", items:[
+        "<b>naskah-&lt;judul&gt;.md</b> — naskah cerita utuh yang sudah dipotong per bagian.",
+        "<b>prompt-flow-agent-&lt;judul&gt;.md</b> — berisi blok BRIEFING siap tempel ke Flow."
+      ]}
+    ],
+    structure:[
+      ["Catatan Tone Host (Hendra)","di paling atas file, acuan cara baca host"],
+      ["01 — HOOK / PREMIS","pembuka, penahan 30 detik pertama"],
+      ["02 — HOST INTRO: Hendra (±10 detik)","sapaan host, singkat"],
+      ["03 — EPISODE 1: &lt;judul&gt;","dan seterusnya per episode sampai EP9"],
+      ["07 / HOST JEDA TENGAH","penyegar di tengah video"],
+      ["13 PENUTUP + 14 HOST OUTRO & CTA","penutup narator + ajakan subscribe"]
+    ],
+    rule:["Tiap bagian dibuka satu-satu, lalu dijadikan voice/episode di Gemini TTS.","Potongan harus cocok 1:1 dengan penomoran file audio 01–14."]
+  },
+  {
+    n:2, name:"SUARA / VO", tool:"AI Studio · TTS", badge:"b2",
+    short:"14 file audio bernomor",
+    hint:"Satu bagian naskah = satu file audio bernomor. Nomor = urutan FFmpeg, jangan ditukar.",
+    blocks:[
+      {h:"Rute & setting", items:[
+        "<b>Google AI Studio → Playground → Gemini 3.0 Flash TTS</b> (<code>gemini-3.0-flash-tts</code>).",
+        "Voice default <b>Riko</b>: confident, clear, deep pitch.",
+        "Mode <b>Narration</b> + <b>Expression tags</b> seperti <code>&lt;gasp&gt;</code> dan <code>&lt;laugh&gt;</code>."
+      ]},
+      {h:"Folder output", items:[
+        "<code>D:\\yt\\&lt;judul&gt;\\aset voiceover dan host</code>",
+        "File host (intro/jeda/outro) sudah ikut disisipkan sebagai bagian video host."
+      ]}
+    ],
+    vo:["01|HOOK / PREMIS","02|HOST INTRO ±10s|h","03|EPISODE 1","04|EPISODE 2","05|EPISODE 3","06|EPISODE 4","07|HOST JEDA TENGAH|h","08|EPISODE 5","09|EPISODE 6","10|EPISODE 7","11|EPISODE 8","12|EPISODE 9","13|PENUTUP NARATOR","14|HOST OUTRO & CTA|h"],
+    rule:["Nomor urut file dipakai FFmpeg untuk merangkai voice-over sesuai urutan cerita.","Durasi akhir video mengikuti panjang voice-over, bukan sebaliknya."]
+  },
+  {
+    n:3, name:"VISUAL / ASET", tool:"Flow + Character Bible", badge:"b3",
+    short:"BRIEFING 0 + EP1–9, PNG 16:9",
+    hint:"Flow = pabrik gambar. Kerjakan BRIEFING 0 (Character Bible) dulu di tab Studio, baru adegan per adegan.",
+    blocks:[
+      {h:"Cara kerja", items:[
+        "Buka <code>prompt-flow-agent-&lt;judul&gt;.md</code>, tempel tiap blok <b>BRIEFING</b> ke <b>Flow</b> (Google Flow).",
+        "<b>BRIEFING 0</b> = wajah referensi tokoh — versi terstruktur ada di tab <b>Studio → Character Bible</b>.",
+        "<b>BRIEFING EPISODE 1..9</b> = gambar adegan per paragraf/scene (daftar adegan ada di tab Studio)."
+      ]},
+      {h:"Kode nama gambar", items:[
+        "<code>BDPS_EP1_P3_S2</code> → <b>prefix</b> = inisial proyek (otomatis dari tab Studio).",
+        "Contoh prefix: <code>DTA</code> = Dapur Tanpa Asap, <code>BDPS</code> = Bayang di Balik Peta Saranjana.",
+        "<code>_EP[ep]</code> episode, <code>_P[paragraf]</code>, <code>_S[scene]</code>."
+      ]}
+    ],
+    chips:["rasio 16:9","foto realistis","latar polos netral","wajah lokal Indonesia autentik","tanpa teks","tanpa watermark","PNG ±1376×7xx","1 klip ±10 detik"],
+    extraBlocks:[{h:"Tokoh referensi (PNG)", items:["<code>raka.png</code>, <code>pakdarma.png</code>, <code>sari.png</code>, <code>banghendro.png</code>, <code>mbahLasmi.png</code>, <code>bima.png</code>","host: <code>hendra.png</code> / <code>bumurni.png</code> — dipakai juga untuk bumper & video host"]}],
+    folder:["<code>D:\\yt\\&lt;judul&gt;\\aset media cerita</code>","Wajah referensi: <code>raka.png</code>, <code>pakdarma.png</code>, <code>sari.png</code>, <code>banghendro.png</code>, <code>mbahLasmi.png</code>, <code>bima.png</code> + host <code>hendra.png</code> / <code>bumurni.png</code>"],
+    rule:["Gambar yang hasilnya cacat/salah tetap dibiarkan ada di folder; render akan mengabaikannya dan menambal dengan siluet.","Hasil jelek = generate ulang dengan prompt DIPERBAIKI, jangan prompt identik."]
+  },
+  {
+    n:4, name:"RENDER", tool:"Antigravity · FFmpeg", badge:"b4",
+    short:"1 MP4 utuh 1080p 29fps",
+    hint:"Tinggal ganti 2 placeholder di Prompt.txt lalu Enter. Ini tahap yang butuh PC + FFmpeg.",
+    blocks:[
+      {h:"Perintah", items:[
+        "Template <code>Prompt.txt</code>: ganti <b>[FOLDER]</b> (path folder aset) dan <b>/[SKILL]</b> (<code>motion-graphics-by-nalarka</code>) di baris 1–2.",
+        "Tempel ke Antigravity → Enter → hasil <b>1 MP4 utuh</b>.",
+        "Klip hasil generator (±10 detik) dirakit dengan blok FFmpeg di tab <b>Studio</b>."
+      ]},
+      {h:"Konsep render", items:[
+        "<b>±65% gambar cerita + 35% animasi 2D siluet horor</b> biar tidak terasa slideshow.",
+        "Siluet dibuat <b>via coding</b>: dinamis, variatif, tidak berulang, relevan adegan.",
+        "Tiap gambar: gerakan kamera pelan + efek motion graphic seram.",
+        "Transisi halus, dramatis, seram.",
+        "Gambar tidak lengkap/salah → diabaikan, bagian kosong diisi animasi siluet."
+      ]},
+      {h:"Struktur & audio", items:[
+        "Urutan ikut VO <b>01–14</b>; video host sudah disisipkan, host <b>full screen dengan audio aslinya</b>.",
+        "<b>Bumper</b> perkenalan karakter sebelum EP1 (face reference + sfx).",
+        "<b>Motion graphic judul episode</b> tiap perpindahan episode.",
+        "<b>Tanpa subtitle</b>. VO paling jelas. SFX + musik latar misteri/horor looping (referensi musik sudah di folder), tidak menumpuk VO."
+      ]},
+      {h:"Output", kv:[
+        ["Resolusi","long video landscape, <b>1080p</b> (1920×1080)"],
+        ["Frame rate","<b>29 fps</b>"],
+        ["Codec","H.264 yuv420p + AAC 48kHz stereo"],
+        ["Contoh nyata","<code>BAYANG_DI_BALIK_PETA_SARANJANA_FINAL.mp4</code> · 28:28 · 358,8 MB"],
+        ["File besar","dipecah <code>.part01/.part02</code> + perintah gabung Command Prompt"]
+      ]}
+    ],
+    prompt:true,
+    rule:["Durasi video mengikuti voice-over. Kalau aset kurang, siluet yang menutupi, bukan gambar dipaksa."]
+  },
+  {
+    n:5, name:"THUMB · JUDUL · DESK", tool:"Antigravity → YouTube", badge:"b5",
+    short:"siap salin untuk upload",
+    hint:"Sekali setting, tiap cerita baru otomatis ikut. Tidak perlu perintah ulang per video.",
+    blocks:[
+      {h:"Yang otomatis jadi", items:[
+        "<b>Thumbnail</b> sesuai judul & suasana cerita.",
+        "<b>Judul</b> siap pakai untuk kanal horor.",
+        "<b>Deskripsi</b> (plus catatan bab/CTA) siap salin."
+      ]},
+      {h:"Siklus ke berikutnya", items:[
+        "Upload MP4 + tempel metadata di YouTube Studio kanal <b>DUNIA_MK</b> (<code>@dunia_mk</code>).",
+        "Baca retensi 30 detik pertama → perbaiki hook di naskah berikutnya.",
+        "Satu perintah/template yang sama dipakai lagi untuk cerita baru, tanpa dijelas ulang."
+      ]}
+    ],
+    rule:["Metadata bukan tambahan tangan — ia bagian dari alur yang sudah disetel sekali."]
   }
+];
 
-  function tampilkan() {
-    el('daftar').innerHTML = '';
-    if (akun.length === 0) el('daftar').append(buat('p', 'Belum ada akun. Isi nama lalu tekan Tambah akun.'));
-    akun.forEach((a, i) => {
-      const baris = buat('div', '', 'akun');
-      const info = buat('div', '', 'info');
-      info.append(buat('b', a.nama), buat('small', a.platform));
+var CHECK = [
+  ["1 · Naskah","Tema + durasi target (±40 menit) + jumlah episode (9) ditentukan"],
+  ["1 · Naskah","naskah-<judul>.md jadi: Catatan Tone Host, 01 HOOK, 02 HOST INTRO, 03+ EPISODE"],
+  ["1 · Naskah","prompt-flow-agent-<judul>.md jadi: BRIEFING 0 + BRIEFING EPISODE 1..9"],
+  ["2 · Suara","AI Studio → Playground → gemini-3.0-flash-tts, voice Riko, mode Narration"],
+  ["2 · Suara","Expression tags <gasp> / <laugh> dipasang di bagian yang perlu"],
+  ["2 · Suara","14 file audio 01–14 tersimpan di folder aset voiceover dan host"],
+  ["3 · Visual","Character Bible (BRIEFING 0) diisi: nama tokoh + slot foto multi-sudut + deskripsi kata per kata"],
+  ["3 · Visual","BRIEFING 0 dijalankan dulu → wajah referensi tokoh (raka, pakdarma, sari, banghendro, mbahLasmi, bima, hendra)"],
+  ["3 · Visual","Tiap BRIEFING EPISODE digenerate, 16:9, realistis, tanpa teks/watermark"],
+  ["3 · Visual","Semua gambar/klip dinamai PREFIX_EPxx_Pxx_Sxx dan masuk folder aset media cerita"],
+  ["4 · Render","Prompt.txt baris 1–2 diganti: [FOLDER] dan /[SKILL]"],
+  ["4 · Render","Perintah dijalankan di Antigravity (butuh PC + FFmpeg) + klip dirakit pakai blok FFmpeg tab Studio"],
+  ["4 · Render","Cek hasil: 1 MP4 utuh, 1080p, 29 fps, H.264 + AAC 48kHz stereo"],
+  ["5 · Metadata","Thumbnail + judul + deskripsi dibuatkan Antigravity sesuai judul cerita"],
+  ["5 · Upload","Upload ke @dunia_mk, tempel metadata, cek retensi 30 detik pertama"]
+];
 
-      const buka = buat('button', 'Buka', 'utama');
-      buka.onclick = () => window.open(a.link, '_blank');
+var PROJ = [
+  {k:"DTA",  t:"Dapur Tanpa Asap", note:"sudah tayang, evaluasi retensi hook"},
+  {k:"BDPS", t:"Bayang di Balik Peta Saranjana", note:"FINAL 28:28 · 358,8 MB, tinggal metadata"},
+  {k:"BARU", t:"(cerita berikutnya)", note:"isi di tab Studio → Proyek"}
+];
+var STAGE_OPTS = ["1 Naskah","2 Suara","3 Visual","4 Render","5 Metadata","selesai"];
 
-      const hapus = buat('button', 'Hapus');
-      hapus.onclick = () => {
-        if (confirm('Hapus ' + a.nama + '?')) { akun.splice(i, 1); simpan(); tampilkan(); }
-      };
+/* ---- Character Bible (BRIEFING 0) — seed = CONTOH, silakan ganti ---- */
+var ANGLES = [
+  {k:"depan",    lbl:"Depan"},
+  {k:"samping",  lbl:"Samping"},
+  {k:"tqp",      lbl:"3/4"},
+  {k:"belakang", lbl:"Belakang"},
+  {k:"ekspresi", lbl:"Ekspresi"}
+];
+function seedCast(){
+  return [
+    {nama:"raka",       peran:"tokoh utama",          wajah:"", rambut:"", baju:"", warna:"", files:{}},
+    {nama:"pakdarma",   peran:"tetua kampung",        wajah:"", rambut:"", baju:"", warna:"", files:{}},
+    {nama:"sari",       peran:"saksi kunci",          wajah:"", rambut:"", baju:"", warna:"", files:{}},
+    {nama:"banghendro", peran:"wakil tokoh",          wajah:"", rambut:"", baju:"", warna:"", files:{}},
+    {nama:"mbahLasmi",  peran:"tokoh mistis",         wajah:"", rambut:"", baju:"", warna:"", files:{}},
+    {nama:"bima",       peran:"tokoh pendukung",   wajah:"", rambut:"", baju:"", warna:"", files:{}},
+    {nama:"hendra",     peran:"host (intro/jeda/outro)", wajah:"", rambut:"", baju:"", warna:"", files:{}}
+  ];
+}
+function seedScenes(){
+  return [
+    {ep:1, p:1, s:1, judul:"HOOK / PREMIS", durasi:10, status:"belum", prompt:"(tempel isi BRIEFING EPISODE 1 dari prompt-flow-agent-<judul>.md di sini)"},
+    {ep:1, p:2, s:1, judul:"Adegan pembuka episode 1", durasi:10, status:"belum", prompt:""},
+    {ep:1, p:2, s:2, judul:"Reaksi tokoh", durasi:10, status:"belum", prompt:""}
+  ];
+}
+var SCENE_ST = [
+  ["belum","Belum"],
+  ["antre","Antre"],
+  ["proses","Digen"],
+  ["oke","Oke"],
+  ["regen","Regen"]
+];
 
-      const ikon = buat('div', a.nama[0].toUpperCase(), 'ikon');
-      const warna = { 'Google Flow': '#1565c0', 'ChatGPT': '#0b7a5c', 'Dola AI': '#c2410c' };
-      if (warna[a.platform]) ikon.style.background = warna[a.platform];
+/* ---------- id counter ---------- */
+var UID = 1;
+function nid(){ return "x" + (UID++) + Date.now().toString(36).slice(-3); }
 
-      baris.append(ikon, info, buka, hapus);
-      el('daftar').append(baris);
+/* ---------- state ---------- */
+var state = {
+  sel:"flow", tab:"pipeline", stage:1, cred:{}, chk:[], proj:{},
+  studio:{ project:{judul:"", prefix:"BDPS", rasio:"16:9", durasi:"40", bahasa:"Indonesia", episode:9},
+           cast:[], scenes:[] }
+};
+SERVICES.forEach(function(s){ s.accounts.forEach(function(a,i){ state.cred[s.id+i] = a.cred; }); });
+state.chk  = CHECK.map(function(){ return false; });
+state.proj = {DTA:"selesai", BDPS:"4", BARU:"1"};
+
+function loadJSON(){
+  var raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ return null; }
+  if(!raw){                       /* migrasi dari versi meja-akun kalau ada */
+    try{ raw = localStorage.getItem("meja-akun-duniamk-v1"); }catch(e){ return null; }
+  }
+  if(!raw) return null;
+  try{ return JSON.parse(raw); }catch(e){ return null; }
+}
+function normalizeStudio(o){
+  var st = { project:{judul:"", prefix:"BDPS", rasio:"16:9", durasi:"40", bahasa:"Indonesia", episode:9}, cast:[], scenes:[] };
+  if(!o || typeof o !== "object") o = {};
+  if(o.project) for(var k in st.project){ if(o.project[k]!==undefined && o.project[k]!==null) st.project[k]=o.project[k]; }
+  if(Array.isArray(o.cast) && o.cast.length){
+    st.cast = o.cast.map(function(c){
+      return { id:c.id||nid(), nama:String(c.nama||""), peran:String(c.peran||""),
+               wajah:String(c.wajah||""), rambut:String(c.rambut||""), baju:String(c.baju||""),
+               warna:String(c.warna||""), files:(c.files && typeof c.files==="object") ? c.files : {} };
     });
-  }
-
-  el('platform').onchange = () => el('link').hidden = el('platform').value !== 'lain';
-
-  el('tambah').onclick = () => {
-    const nama = el('nama').value.trim();
-    const pilihan = el('platform');
-    let link = pilihan.value;
-    let platform = pilihan.options[pilihan.selectedIndex].text;
-
-    if (link === 'lain') {
-      link = el('link').value.trim();
-      if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
-      platform = link;
-    }
-    if (!nama || !link) { alert('Isi nama akun dan link dulu.'); return; }
-
-    akun.push({ nama, platform, link });
-    simpan();
-    tampilkan();
-    el('nama').value = '';
-    el('link').value = '';
-  };
-
-  let prompt = [];
-  try { prompt = JSON.parse(localStorage.getItem('prompt')) || []; } catch (e) {}
-
-  function simpanDaftarPrompt() {
-    try { localStorage.setItem('prompt', JSON.stringify(prompt)); } catch (e) {}
-  }
-
-  function tampilkanPrompt() {
-    el('daftarPrompt').innerHTML = '';
-    prompt.forEach((p, i) => {
-      const baris = buat('div', '', 'akun');
-      const info = buat('div', '', 'info');
-      info.append(buat('b', p.judul), buat('small', p.isi.slice(0, 60)));
-
-      const salin = buat('button', 'Salin', 'utama');
-      salin.onclick = () => {
-        const kotak = buat('textarea', '');
-        kotak.value = p.isi;
-        document.body.append(kotak);
-        kotak.select();
-        const ok = document.execCommand('copy');
-        kotak.remove();
-        salin.textContent = ok ? 'Tersalin' : 'Gagal';
-        setTimeout(() => salin.textContent = 'Salin', 1500);
-      };
-
-      const hapus = buat('button', 'Hapus');
-      hapus.onclick = () => {
-        if (confirm('Hapus ' + p.judul + '?')) { prompt.splice(i, 1); simpanDaftarPrompt(); tampilkanPrompt(); }
-      };
-
-      baris.append(info, salin, hapus);
-      el('daftarPrompt').append(baris);
+  } else st.cast = seedCast();
+  if(Array.isArray(o.scenes)){
+    st.scenes = o.scenes.map(function(s){
+      return { id:s.id||nid(), ep:+s.ep||1, p:+s.p||1, s:+s.s||1, judul:String(s.judul||""),
+               durasi:(s.durasi===undefined?10:(+s.durasi||10)), status:(s.status||"belum"), prompt:String(s.prompt||"") };
     });
-  }
-
-  el('simpanPrompt').onclick = () => {
-    const judul = el('judul').value.trim();
-    const isi = el('isi').value.trim();
-    if (!judul || !isi) { alert('Isi judul dan prompt dulu.'); return; }
-    prompt.push({ judul, isi });
-    simpanDaftarPrompt();
-    tampilkanPrompt();
-    el('judul').value = '';
-    el('isi').value = '';
+  } else st.scenes = seedScenes();
+  st.cast.forEach(function(c){ if(!c.id) c.id = nid(); });
+  st.scenes.forEach(function(x){ if(!x.id) x.id = nid(); });
+  return st;
+}
+var saved = loadJSON();
+if(saved){
+  if(saved.cred) Object.keys(saved.cred).forEach(function(k){ if(k in state.cred) state.cred[k]=saved.cred[k]; });
+  if(Array.isArray(saved.chk) && saved.chk.length===CHECK.length) state.chk = saved.chk;
+  if(saved.proj) state.proj = Object.assign(state.proj, saved.proj);
+  if(saved.stage) state.stage = saved.stage;
+  if(saved.sel && SERVICES.some(function(s){return s.id===saved.sel;})) state.sel = saved.sel;
+  state.studio = normalizeStudio(saved.studio);
+} else {
+  state.studio = normalizeStudio(null);
+}
+function studioPayload(){
+  var p = state.studio.project;
+  return {
+    project:{judul:String(p.judul||"").slice(0,200), prefix:String(p.prefix||"").slice(0,8).toUpperCase(),
+             rasio:(p.rasio==="9:16"?"9:16":"16:9"), durasi:String(p.durasi||""), bahasa:String(p.bahasa||"").slice(0,40),
+             episode:String(p.episode||"")},
+    cast: state.studio.cast.map(function(c){
+      var f = {};
+      Object.keys(c.files||{}).forEach(function(k){
+        var v = c.files[k];
+        if(v && typeof v === "object" && v.name) f[k] = { name:String(v.name).slice(0,120) }; /* nama file saja, bukan isinya */
+      });
+      return {id:c.id, nama:String(c.nama||"").slice(0,60), peran:String(c.peran||"").slice(0,60),
+              wajah:String(c.wajah||"").slice(0,1200), rambut:String(c.rambut||"").slice(0,600),
+              baju:String(c.baju||"").slice(0,600), warna:String(c.warna||"").slice(0,300), files:f};
+    }),
+    scenes: state.studio.scenes.map(function(s){
+      return {id:s.id, ep:s.ep, p:s.p, s:s.s, judul:String(s.judul||"").slice(0,120),
+              durasi:s.durasi, status:s.status, prompt:String(s.prompt||"").slice(0,4000)};
+    })
   };
+}
+function save(){
+  var payload = {cred:state.cred, chk:state.chk, proj:state.proj, stage:state.stage, sel:state.sel, studio:studioPayload()};
+  try{ localStorage.setItem(KEY, JSON.stringify(payload)); }
+  catch(e){ toast("Penyimpanan penuh — sebagian data tidak tersimpan"); }
+}
 
-  tampilkanPrompt();
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function stripTags(t){ return String(t).replace(/<[^>]+>/g,"")
+    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&"); }
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("on"); }, 2100);
+}
+function copy(text, label){
+  var done = function(){ toast((label||"Tersalin")+" ✓"); };
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
+  } else fallback(text, done);
+}
+function fallback(text, done){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="0"; ta.style.left="0"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("Clipboard diblokir — salin manual ya"); }
+  document.body.removeChild(ta);
+}
+function prefix(){
+  var p = String(state.studio.project.prefix||"BDPS").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  return p || "PROY";
+}
+function pad2(n){ n = Math.max(0, parseInt(n,10)||0); return n<10 ? "0"+String(n) : String(n); }
+function sceneCode(sc){ return prefix()+"_EP"+pad2(sc.ep)+"_P"+pad2(sc.p)+"_S"+pad2(sc.s); }
 
-  el('ekspor').onclick = () => {
-    el('data').value = JSON.stringify({ akun, prompt });
-    el('data').select();
-    const ok = document.execCommand('copy');
-    alert(ok ? 'Kode sudah disalin.' : 'Salin kode di kotak secara manual.');
-  };
-
-  el('impor').onclick = () => {
-    try {
-      const masuk = JSON.parse(el('data').value);
-      const baru = Array.isArray(masuk) ? masuk : masuk.akun;
-      const promptBaru = Array.isArray(masuk) ? prompt : masuk.prompt;
-      const sah = Array.isArray(baru) && baru.every(a => a && a.nama && a.platform && /^https?:\/\//i.test(a.link));
-      if (!sah || !Array.isArray(promptBaru) || !promptBaru.every(p => p && p.judul && p.isi)) throw new Error();
-      if (!confirm('Data sekarang akan diganti. Lanjutkan?')) return;
-      akun = baru; prompt = promptBaru; simpan(); simpanDaftarPrompt(); tampilkan(); tampilkanPrompt();
-      alert('Data berhasil diimpor.');
-    } catch (e) {
-      alert('Kode tidak valid. Tempel seluruh kode hasil ekspor.');
+/* ---------- sidebar akun ---------- */
+function renderSidebar(){
+  var h = "";
+  SERVICES.forEach(function(s){
+    var on = s.id===state.sel ? " on":"";
+    h += '<button class="svcItem'+on+'" data-svc="'+s.id+'">'
+       +   '<span class="mono">'+s.mono+'</span>'
+       +   '<span><span class="svcName">'+esc(s.name)+'</span><span class="svcSub">'+esc(s.sub)+'</span></span>'
+       +   '<span class="dot '+s.dot+'" title="status tercatat"></span>'
+       + '</button>';
+    if(s.id===state.sel){
+      h += '<div class="sub">';
+      s.accounts.forEach(function(a,i){
+        var c = Number(state.cred[s.id+i])||0;
+        h += '<div class="subRow'+(c===0?" zero":"")+'">'
+           +   '<span><span class="subAlias">'+esc(a.alias)+'</span><span class="subMeta">'+esc(a.meta)+'</span></span>'
+           +   '<span><input class="cred" type="number" min="0" value="'+c+'" data-cred="'+s.id+i+'" aria-label="kredit manual '+esc(a.alias)+'"><span class="unit">kredit manual</span></span>'
+           +   '<span class="badge '+(c>=200?"b4":(c>=100?"b2":"b1"))+' right">'+(c===0?"habis":(c>=200?"aman":"cek"))+'</span>'
+           + '</div>';
+      });
+      h += '<div class="note">layanan ini dipakai di <b>tahap '+s.stage+' · '+esc(STAGES[s.stage-1].name)+'</b></div></div>';
     }
-  };
+  });
+  $("svcList").innerHTML = h;
+  var tot = 0;
+  SERVICES.forEach(function(s){ s.accounts.forEach(function(a,i){ tot += Number(state.cred[s.id+i])||0; }); });
+  $("credTotal").textContent = tot.toLocaleString("id-ID");
+}
 
-  tampilkan();
+function renderSideStatus(){
+  var done = state.chk.filter(function(x){ return x; }).length;
+  var st = STAGES[state.stage-1];
+  var pr = state.studio.project;
+  var okSc = state.studio.scenes.filter(function(s){ return s.status==="oke"; }).length;
+  var full = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  $("sideStatus").innerHTML =
+     '<div><dt>Mode</dt><dd><b>'+(full?"Aplikasi terpasang":"Browser")+'</b></dd></div>'
+   + '<div><dt>Proyek aktif</dt><dd><b>'+esc(pr.judul||"(belum diisi)")+'</b><div class="note">prefix <code>'+esc(prefix())+'</code> · '+esc(pr.rasio)+' · target '+esc(pr.durasi)+' mnt</div></dd></div>'
+   + '<div><dt>Tahap dibuka</dt><dd><b>'+String(st.n).padStart(2,"0")+' · '+esc(st.name)+'</b><div class="note">'+esc(st.short)+'</div></dd></div>'
+   + '<div><dt>Checklist</dt><dd>'+done+' / '+CHECK.length+' beres<div class="barWrap" style="margin-top:5px"><i style="width:'+(CHECK.length?done/CHECK.length*100:0).toFixed(0)+'%"></i></div></dd></div>'
+   + '<div><dt>Klip oke</dt><dd>'+okSc+' dari '+state.studio.scenes.length+' adegan</dd></div>'
+   + '<div><dt>Render jalan di</dt><dd>PC (Antigravity + FFmpeg) — <b>bukan tablet</b></dd></div>';
+}
+
+/* ---------- status PWA / offline ---------- */
+var swReg = null;
+function renderPwa(){
+  var full = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  var h = '<div><dt>Cached</dt><dd><b>'+SWVER+'</b><div class="note">aset disimpan di cache perangkat, bukan di server</div></dd></div>';
+  if(!("serviceWorker" in navigator)){
+    h += '<div><dt>Service worker</dt><dd>diblokir browser — pakai mode biasa, tetap offline kalau file disimpan lokal</dd></div>';
+  } else if(swReg){
+    h += '<div><dt>Offline</dt><dd><b style="color:#a8e6c6">AKTIF</b> — halaman ini bisa dibuka tanpa internet</dd></div>';
+  } else {
+    h += '<div><dt>Offline</dt><dd><b>menyiapkan…</b> kalau baru pertama buka, butuh 1× online untuk menyimpan cache</dd></div>';
+  }
+  h += '<div><dt>Dipakai sebagai</dt><dd>'+(full?"aplikasi di layar utama":"tab browser")+'</dd></div>';
+  $("pwaStatus").innerHTML = h;
+}
+function bootSW(){
+  if(!("serviceWorker" in navigator)) { renderPwa(); return; }
+  if(location.protocol!=="http:" && location.protocol!=="https:") return; /* file:// tidak mendukung SW */
+  navigator.serviceWorker.register("./sw.js", {scope:"./"}).then(function(reg){
+    swReg = reg; renderPwa();
+    if(reg && navigator.serviceWorker.ready){ /* siap */ }
+  }).catch(function(){ renderPwa(); });
+}
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault(); deferredPrompt = e;
+  var b = $("installBtn"); if(b) b.hidden = false;
+});
+window.addEventListener("appinstalled", function(){
+  var b = $("installBtn"); if(b) b.hidden = true;
+  toast("Kenken Studio terpasang ✓"); renderSideStatus(); renderPwa();
+});
+
+/* ---------- stepper ---------- */
+function renderStages(){
+  var h="";
+  STAGES.forEach(function(s){
+    h += '<button class="stage'+(s.n===state.stage?" on":"")+'" data-stage="'+s.n+'">'
+       +   '<span class="stNum">'+String(s.n).padStart(2,"0")+'</span>'
+       +   '<span class="stName">'+esc(s.name)+'</span>'
+       +   '<span class="stTool">'+esc(s.tool)+'</span>'
+       +   '<span class="stOut">'+esc(s.short)+'</span>'
+       +   '<span class="arrow">▶</span>'
+       + '</button>';
+  });
+  $("stages").innerHTML = h;
+}
+function blockHtml(b){
+  var inner="";
+  if(b.items) inner = '<ul class="li">'+b.items.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>';
+  else if(b.kv) inner = '<div class="kv">'+b.kv.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>';}).join("")+'</div>';
+  else if(b.chips) inner = '<div class="chips">'+b.chips.map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join("")+'</div>';
+  else if(b.folder) inner = '<ul class="li">'+b.folder.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>';
+  else if(b.code) inner = '<pre class="code">'+esc(b.code)+'</pre>';
+  return '<div class="blk"><h4>'+esc(b.h)+'</h4>'+inner+'</div>';
+}
+function renderStage(){
+  var s = STAGES[state.stage-1];
+  $("dNum").textContent = "TAHAP "+String(s.n).padStart(2,"0")+" DARI 05";
+  $("dTitle").textContent = s.name;
+  var t=$("dTool"); t.textContent = s.tool; t.className = "badge "+s.badge;
+  $("dHint").textContent = s.hint;
+
+  var h = s.blocks.concat(s.extraBlocks||[]).map(blockHtml).join("");
+  if(s.structure) h += '<div class="blk"><h4>Struktur file naskah (.md)</h4><div class="kv">'
+      + s.structure.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>';}).join("") + '</div></div>';
+  if(s.vo){
+    h += '<div class="blk" style="grid-column:1/-1"><h4>14 file voice-over (nomor = urutan FFmpeg)</h4><div class="voStrip">'
+      + s.vo.map(function(x){ var p=x.split("|"); return '<div class="voChip'+(p[2]==="h"?" host":"")+'"><b>'+esc(p[0])+'</b>'+esc(p[1])+'</div>'; }).join("")
+      + '</div></div>';
+  }
+  if(s.chips) h += '<div class="blk"><h4>Aturan aset</h4><div class="chips">'+s.chips.map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join("")+'</div></div>';
+  if(s.folder) h += '<div class="blk"><h4>Folder aset</h4><ul class="li">'+s.folder.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul></div>';
+  if(s.n===3) h += '<div class="blk"><h4>Langkah dari tab Studio</h4><ul class="li">'
+      + '<li>Isi <b>Character Bible</b> → tombol <b>Salin BRIEFING 0</b> per tokoh → tempel ke Flow.</li>'
+      + '<li>Isi <b>Daftar adegan</b> → tombol <b>Salin prompt</b> per adegan → 1 adegan = 1 klip ±10 detik.</li>'
+      + '<li>Setelah klip terkumpul, rakit pakai blok <b>FFmpeg</b> di bagian bawah tab Studio.</li></ul></div>';
+  if(s.rule) h += '<div class="blk"><h4>Catatan penting</h4><ul class="li">'+s.rule.map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul></div>';
+  if(s.prompt) h += '<div class="blk"><h4>Shortcut</h4><div class="chips"><button class="btn sm" data-open="promptModal">Buka template Prompt.txt</button><button class="btn sm" data-tab="studio">Buka blok FFmpeg assembly</button></div></div>';
+
+  var related = SERVICES.filter(function(sv){ return sv.stage===s.n; });
+  if(related.length) h += '<div class="blk"><h4>Akun dipakai di sini</h4><ul class="li">'
+      + related.map(function(sv){ return "<li><b>"+esc(sv.name)+"</b> — "+esc(sv.sub)+"</li>"; }).join("") + '</ul></div>';
+
+  $("dBody").innerHTML = h;
+  renderStages(); renderSideStatus(); save();
+}
+
+/* ---------- account pane ---------- */
+function renderAccount(){
+  var s = SERVICES.filter(function(x){return x.id===state.sel;})[0] || SERVICES[0];
+  $("acctHead").innerHTML =
+      '<span class="mono">'+s.mono+'</span>'
+    + '<div><h3>'+esc(s.name)+'</h3><div class="sub2">'+esc(s.sub)+' · dipakai di tahap '+s.stage+' ('+esc(STAGES[s.stage-1].name)+')</div></div>'
+    + (s.url ? '<button class="btn sm" data-copyurl="'+esc(s.url)+'">Salin URL: '+esc(s.url)+'</button>' : '<span class="badge b1">aplikasi desktop</span>');
+
+  var h = s.accounts.map(function(a,i){
+    var c = Number(state.cred[s.id+i])||0;
+    return '<div class="blk"><h4>'+esc(a.alias)+'</h4><div class="kv">'
+      + '<div><dt>Catatan</dt><dd>'+esc(a.meta)+'</dd></div>'
+      + '<div><dt>Kredit manual</dt><dd><input class="cred" style="max-width:120px" type="number" min="0" value="'+c+'" data-cred="'+s.id+i+'"> '
+        + (c===0 ? "<span class='note'>tidak ada kredit tercatat</span>" : "<span class='note'>sisa kuota versi catatan hari ini</span>") + '</dd></div>'
+      + '</div></div>';
+  }).join("");
+  h += s.blocks.map(blockHtml).join("");
+  h += '<div class="blk" style="grid-column:1/-1"><h4>Catatan</h4>'+s.notes.map(function(n){return '<p class="note" style="margin-bottom:6px">'+n+'</p>';}).join("")+'</div>';
+  h += '<div class="blk" style="grid-column:1/-1"><h4>Yang TIDAK ada di halaman ini</h4><ul class="li">'
+     + '<li>Rahasia login (kata sandi, kunci API, kode sesi, kode pemulihan) — memang sengaja tidak disimpan.</li>'
+     + '<li>Angka kredit realtime — diisi manual, bukan dari koneksi API.</li>'
+     + '<li>Halaman login tertanam — login dibuka di tab Chrome eksternal.</li></ul></div>';
+  $("acctBody").innerHTML = h;
+}
+
+/* ---------- checklist ---------- */
+function renderCheck(){
+  var groups = {};
+  CHECK.forEach(function(c,i){ var g = c[0]; (groups[g]=groups[g]||[]).push(i); });
+  var h="";
+  Object.keys(groups).forEach(function(g){
+    h += '<div class="blk" style="margin-bottom:14px"><h4>'+esc(g)+'</h4><ul class="chk">'
+      + groups[g].map(function(i){
+          return '<li><input type="checkbox" data-chk="'+i+'"'+(state.chk[i]?" checked":"")+'><span>'+esc(CHECK[i][1])+'</span></li>';
+        }).join("") + '</ul></div>';
+  });
+  $("chkBody").innerHTML = '<div class="grid2" style="padding:0">'+h+'</div>';
+  var done = state.chk.filter(function(x){return x;}).length;
+  $("chkProgress").textContent = done+" dari "+CHECK.length+" langkah beres";
+  $("cntChk").textContent = done+"/"+CHECK.length;
+  renderSideStatus();
+}
+
+/* ---------- projects table ---------- */
+function renderProj(){
+  $("projBody").innerHTML = PROJ.map(function(p){
+    var v = state.proj[p.k] || "1";
+    return '<tr><td><span class="code">'+p.k+'</span></td><td>'+esc(p.t)+'</td>'
+      + '<td><select class="sel" data-proj="'+p.k+'">'
+      + STAGE_OPTS.map(function(o){
+          var val = o.split(" ")[0]; if(o==="selesai") val="selesai";
+          return '<option value="'+val+'"'+(v===val?" selected":"")+'>'+esc(o)+'</option>';
+        }).join("")
+      + '</select></td><td class="note">'+esc(p.note)+'</td></tr>';
+  }).join("");
+}
+
+/* =========================================================
+   STUDIO DUNIA_MK
+   ========================================================= */
+var previews = {};   /* objectURL sementara di memori browser — TIDAK pernah disimpan */
+
+function renderProject(){
+  var p = state.studio.project;
+  $("pJudul").value = p.judul||""; $("pPrefix").value = p.prefix||"";
+  $("pRasio").value = (p.rasio==="9:16"?"9:16":"16:9");
+  $("pDurasi").value = p.durasi||""; $("pBasa").value = p.bahasa||""; $("pEp").value = p.episode||"";
+}
+function readProject(){
+  var p = state.studio.project;
+  p.judul = $("pJudul").value.trim(); p.prefix = $("pPrefix").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
+  p.rasio = $("pRasio").value; p.durasi = $("pDurasi").value.trim(); p.bahasa = $("pBasa").value.trim(); p.episode = $("pEp").value.trim();
+}
+function projectBrief(){
+  var p = state.studio.project;
+  return "PROYEK DUNIA_MK — " + (p.judul||"(judul belum diisi)") + "\n"
+    + "Kode/prefix gambar & klip: " + prefix() + "\n"
+    + "Rasio: " + p.rasio + "  ·  Target durasi: " + (p.durasi||"?") + " menit  ·  Bahasa: " + (p.bahasa||"Indonesia") + "  ·  Episode: " + (p.episode||"?") + "\n"
+    + "Aturan: 1 adegan = 1 klip ±10 detik · wajah tokoh wajib sama dengan Character Bible · tanpa teks & watermark di gambar.\n"
+    + "Folder: D:\\yt\\" + prefix() + "\\ (aset voiceover dan host · aset media cerita · klip)\n"
+    + "Output render: 1080p, 29 fps, H.264 yuv420p + AAC 48kHz stereo.";
+}
+
+/* ---------- Character Bible ---------- */
+function castStats(){
+  var filled = state.studio.cast.filter(function(c){ return c.wajah||c.rambut||c.baju||c.warna; }).length;
+  var photos = 0;
+  state.studio.cast.forEach(function(c){ Object.keys(c.files||{}).forEach(function(k){ if(c.files[k]) photos++; }); });
+  $("castStat").textContent = state.studio.cast.length + " tokoh · " + filled + " deskripsi terisi · " + photos + " nama file foto tercatat (pratinjau: " + Object.keys(previews).length + ")";
+  $("cntStudio").textContent = state.studio.cast.length + "✦" + state.studio.scenes.length;
+}
+function renderCast(){
+  var h = state.studio.cast.map(function(c,i){
+    var slots = ANGLES.map(function(a){
+      var f = (c.files||{})[a.k];
+      var pv = previews[c.id+"|"+a.k];
+      return '<label class="slot'+(f?" filled":"")+'" title="foto '+esc(a.lbl)+' — pratinjau lokal saja">'
+           + (pv ? '<img class="thumb" src="'+pv+'" alt="pratinjau '+esc(c.nama)+' '+esc(a.lbl)+'">' : '<span class="ph">'+(f?"🖼":"＋")+'</span>')
+           + '<span class="lbl">'+esc(a.lbl)+'</span>'
+           + (f ? '<span class="fn">'+esc(f.name)+'</span>' : '<span class="fn" style="color:#78707c">kosong</span>')
+           + '<input type="file" accept="image/*" data-photo="'+i+'|'+a.k+'" aria-label="pilih foto '+esc(a.lbl)+' untuk '+esc(c.nama||"tokoh")+'">'
+           + '</label>';
+    }).join("");
+    var desc = [["wajah","Wajah (kata per kata)"],["rambut","Rambut"],["baju","Baju / outfit"],["warna","Warna khas"]]
+      .map(function(r){
+        return '<div><label class="fl">'+esc(r[1])+'</label><input class="inp" data-cast="'+i+'" data-cf="'+r[0]+'" value="'+esc(c[r[0]]||"")+'" placeholder="mis: tirus, alis tebal, hidung bengkok"></div>';
+      }).join("");
+    return '<div class="cast">'
+      + '<div class="castHd">'
+      +   '<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0">'
+      +     '<input class="inp" data-cast="'+i+'" data-cf="nama" value="'+esc(c.nama||"")+'" placeholder="nama alias tokoh" style="max-width:150px" aria-label="nama tokoh">'
+      +     '<input class="inp" data-cast="'+i+'" data-cf="peran" value="'+esc(c.peran||"")+'" placeholder="peran" style="max-width:170px" aria-label="peran tokoh">'
+      +   '</span>'
+      +   '<span style="display:flex;gap:6px;flex-wrap:wrap">'
+      +     '<button class="btn mini primary" data-brief="'+i+'">Salin BRIEFING 0</button>'
+      +     '<button class="btn mini ghost" data-chardel="'+i+'">Hapus</button>'
+      +   '</span>'
+      + '</div>'
+      + '<div class="angles">'+slots+'</div>'
+      + '<div class="castKv">'+desc+'</div>'
+      + (c.nama ? '<p class="note">Folder foto saran: <b>DCIM/Kenken/'+esc(c.nama.toLowerCase().replace(/[^a-z0-9]/g,""))+'/</b> — file tetap di HP, tidak diunggah ke mana pun.</p>' : '')
+      + '</div>';
+  }).join("");
+  $("castGrid").innerHTML = h || '<div class="cardBd"><p class="note">Belum ada tokoh. Klik <b>+ Tambah tokoh</b>.</p></div>';
+  castStats();
+}
+function briefFor(i){
+  var c = state.studio.cast[i]; if(!c) return "";
+  var P = prefix();
+  var files = ANGLES.map(function(a){
+    var f = (c.files||{})[a.k];
+    return "  - " + a.lbl + ": " + (f ? f.name : "(belum diisi — simpan di folder HP, mis. " + (c.nama||"tokoh") + "_" + a.k + ".png)");
+  }).join("\n");
+  function v(x, fb){ return x && String(x).trim() ? String(x).trim() : fb; }
+  return "BRIEFING 0 — WAJAH REFERENSI TOKOH: " + (c.nama||"tokoh") + "\n"
+    + "Proyek: " + (state.studio.project.judul || "(judul belum diisi)") + " · kode " + P + "\n"
+    + "Peran tokoh: " + v(c.peran,"(isi peran di Studio)") + "\n\n"
+    + "DESKRIPSI KATA PER KATA\n"
+    + "  WAJAH   : " + v(c.wajah,"(isi: bentuk wajah, alis, mata, hidung, dagu, kulit, usia)") + "\n"
+    + "  RAMBUT  : " + v(c.rambut,"(isi: warna, panjang, gaya, kondisi)") + "\n"
+    + "  BAJU    : " + v(c.baju,"(isi: atasan, bawahan, sepatu, aksesori)") + "\n"
+    + "  WARNA   : " + v(c.warna,"(isi: palet khas tokoh, mis. cokelat tua + merah pudar)") + "\n\n"
+    + "FILE REFERENSI MULTI-SUDUT (yang tersimpan cuma nama file; foto asli ada di HP-mu, JANGAN di-commit ke repo)\n"
+    + files + "\n\n"
+    + "OUTPUT DIMINTA\n"
+    + "  1 lembar wajah referensi rasio " + (state.studio.project.rasio==="9:16"?"9:16":"16:9") + " · tampak depan, samping (profil), tiga perempat, belakang, ekspresi takut\n"
+    + "  Foto realistis · latar polos netral · wajah lokal Indonesia autentik · tanpa teks · tanpa watermark\n\n"
+    + "ATURAN\n"
+    + "  Wajah tokoh harus SAMA PERSIS di semua adegan dan semua episode.\n"
+    + "  1 adegan = 1 klip ±10 detik. Hasil jelek = generate ulang dengan prompt DIPERBAIKI, jangan prompt identik.";
+}
+function allBrief(){
+  return state.studio.cast.map(function(c,i){ return briefFor(i); }).join("\n\n" + "=".repeat(44) + "\n\n");
+}
+
+/* ---------- Daftar adegan ---------- */
+function sceneStats(){
+  var sc = state.studio.scenes, n = sc.length;
+  var ok = sc.filter(function(s){ return s.status==="oke"; }).length;
+  var pct = n ? Math.round(ok/n*100) : 0;
+  $("sceneBar").style.width = pct + "%";
+  $("scenePct").textContent = ok + "/" + n + " · " + pct + "%";
+  var cnt = {}; SCENE_ST.forEach(function(o){ cnt[o[0]] = 0; });
+  sc.forEach(function(s){ cnt[s.status] = (cnt[s.status]||0)+1; });
+  $("sceneStat").textContent = "kode dari prefix " + prefix() + " · " + Object.keys(cnt).filter(function(k){return cnt[k];}).map(function(k){ return cnt[k]+" "+k; }).join(" · ") + " · total durasi ±" + (sc.reduce(function(a,s){ return a + (Number(s.durasi)||10); },0)) + " detik";
+  $("cntStudio").textContent = state.studio.cast.length + "✦" + n;
+  renderSideStatus();
+}
+function renderScenes(){
+  var h = state.studio.scenes.map(function(s,i){
+    var opt = SCENE_ST.map(function(o){ return '<option value="'+o[0]+'"'+(s.status===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'; }).join("");
+    return '<div class="sceneCard">'
+      + '<div class="sceneHd"><span class="sceneCode" id="scCode'+i+'">'+sceneCode(s)+'</span>'
+      + '<span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
+      +   '<select class="sel" data-sstat="'+i+'" aria-label="status klip">'+opt+'</select>'
+      +   '<button class="btn mini primary" data-scenecopy="'+i+'">Salin prompt</button>'
+      +   '<button class="btn mini ghost" data-scu="'+i+'" title="naik">↑</button>'
+      +   '<button class="btn mini ghost" data-scd="'+i+'" title="turun">↓</button>'
+      +   '<button class="btn mini ghost" data-scdel="'+i+'">Hapus</button>'
+      + '</span></div>'
+      + '<div class="sceneGrid">'
+      +   '<div><label class="fl">EP</label><input class="num" type="number" min="1" max="20" value="'+s.ep+'" data-scene="'+i+'" data-sf="ep"></div>'
+      +   '<div><label class="fl">Para</label><input class="num" type="number" min="1" max="60" value="'+s.p+'" data-scene="'+i+'" data-sf="p"></div>'
+      +   '<div><label class="fl">Scene</label><input class="num" type="number" min="1" max="60" value="'+s.s+'" data-scene="'+i+'" data-sf="s"></div>'
+      +   '<div><label class="fl">Klip ±detik</label><input class="num" type="number" min="4" max="30" value="'+s.durasi+'" data-scene="'+i+'" data-sf="durasi"></div>'
+      + '</div>'
+      + '<div style="margin-bottom:9px"><label class="fl">Judul adegan</label><input class="inp" data-scene="'+i+'" data-sf="judul" value="'+esc(s.judul)+'" placeholder="mis: raka menoleh di gang buntu"></div>'
+      + '<label class="fl">Prompt adegan (tempel blok BRIEFING / prompt Flow)</label>'
+      + '<textarea class="ta" data-scene="'+i+'" data-sf="prompt" placeholder="Bangun adegan: siapa, di mana, sedang apa, suasana, cahaya. 1 prompt = 1 klip ±10 detik.">'+esc(s.prompt)+'</textarea>'
+      + '</div>';
+  }).join("");
+  $("sceneList").innerHTML = h || '<p class="note">Belum ada adegan. Klik <b>+ Tambah adegan</b>.</p>';
+  sceneStats();
+}
+function scenePrompt(i){
+  var s = state.studio.scenes[i]; if(!s) return "";
+  var cast = state.studio.cast.map(function(c){ return c.nama; }).filter(Boolean).join(", ");
+  return sceneCode(s) + " — " + (s.judul||"(adegan tanpa judul)") + "\n"
+    + "EP" + pad2(s.ep) + " · paragraf " + s.p + " · scene " + s.s + " · klip ±" + (s.durasi||10) + " detik\n"
+    + "Status: " + s.status + " · Rasio " + state.studio.project.rasio + " · Proyek " + (state.studio.project.judul||"(belum diisi)") + "\n\n"
+    + "PROMPT\n" + (String(s.prompt||"").trim() || "(tempel isi BRIEFING dari prompt-flow-agent-"+prefix()+".md di sini)") + "\n\n"
+    + "KUNCI WAJAH: " + (cast || "(isi Character Bible dulu)") + "\n"
+    + "ATURAN: foto realistis · latar polos netral · wajah lokal Indonesia autentik · tanpa teks · tanpa watermark · 1 prompt = 1 klip ±" + (s.durasi||10) + " detik · hasil jelek = prompt diperbaiki, jangan identik.";
+}
+function allScenes(){
+  return state.studio.scenes.map(function(s,i){ return scenePrompt(i); }).join("\n\n" + "-".repeat(44) + "\n\n");
+}
+
+/* ---------- FFmpeg assembly ---------- */
+function ffText(unix){
+  var P = prefix(), R = state.studio.project.rasio;
+  var scale = R==="9:16" ? " -vf scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2" : "";
+  if(!unix){
+    return [
+      "cd /d D:\\yt\\" + P,
+      "",
+      "REM 1. susun daftar klip urut adegan (nama klip: " + P + "_EP01_P01_S01.mp4)",
+      '(for %f in (klip\\' + P + '_EP*_P*_S*.mp4) do @echo file "%f") > daftar.txt',
+      "",
+      "REM 2. gabung semua klip +-10 detik jadi satu video dasar (tanpa re-encode)",
+      "ffmpeg -f concat -safe 0 -i daftar.txt -c copy " + P + "_RAKIT.mp4",
+      "",
+      "REM 3. rangkai voice-over 01-14 (pastikan format seragam)",
+      'cd "aset voiceover dan host"',
+      '(for %f in (*.mp3 *.m4a *.wav) do @echo file "%f") > vo.txt',
+      "ffmpeg -f concat -safe 0 -i vo.txt -c:a aac -ar 48000 ..\\VO_GABUNG.m4a",
+      "cd ..",
+      "",
+      "REM 4. tempel VO + musik latar, VO paling depan, output " + (R==="9:16"?"1080x1920":"1920x1080") + " 29 fps",
+      "ffmpeg -i " + P + "_RAKIT.mp4 -i VO_GABUNG.m4a -stream_loop -1 -i musik.mp3 ^",
+      '  -filter_complex "[1:a]aresample=48000[vo];[2:a]aresample=48000,volume=0.18[mus];[vo][mus]amix=inputs=2:duration=first:dropout_transition=2[aout]" ^',
+      "  -map 0:v -map \"[aout]\"" + scale + " -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -r 29 -c:a aac -b:a 192k -shortest " + P + "_FINAL.mp4",
+      "",
+      "REM 5. thumbnail cadangan (kalau Antigravity belum bikin)",
+      "ffmpeg -ss 00:00:03 -i " + P + "_FINAL.mp4 -frames:v 1 -q:v 2 " + P + "_THUMB.png"
+    ].join("\n");
+  }
+  return [
+    "cd ~/yt/" + P + "    # atau /mnt/d/yt/" + P + " di WSL",
+    "",
+    "# 1. daftar klip urut adegan",
+    "ls klip/" + P + "_EP*_P*_S*.mp4 | sed \"s|^|file '|;s|\$|'|\" > daftar.txt",
+    "",
+    "# 2. gabung klip tanpa re-encode",
+    "ffmpeg -f concat -safe 0 -i daftar.txt -c copy " + P + "_RAKIT.mp4",
+    "",
+    "# 3. rangkai voice-over 01-14",
+    "ls \"aset voiceover dan host\"/*.mp3 | sort -V | sed \"s|^|file '|;s|\$|'|\" > vo.txt",
+    "ffmpeg -f concat -safe 0 -i vo.txt -c:a aac -ar 48000 VO_GABUNG.m4a",
+    "",
+    "# 4. VO + musik, output 1080p 29fps",
+    "ffmpeg -i " + P + "_RAKIT.mp4 -i VO_GABUNG.m4a -stream_loop -1 -i musik.mp3 \\",
+    "  -filter_complex \"[1:a]aresample=48000[vo];[2:a]aresample=48000,volume=0.18[mus];[vo][mus]amix=inputs=2:duration=first:dropout_transition=2[aout]\" \\",
+    "  -map 0:v -map \"[aout]\"" + scale + " -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -r 29 -c:a aac -b:a 192k -shortest " + P + "_FINAL.mp4",
+    "",
+    "# 5. thumbnail cadangan",
+    "ffmpeg -ss 00:00:03 -i " + P + "_FINAL.mp4 -frames:v 1 -q:v 2 " + P + "_THUMB.png"
+  ].join("\n");
+}
+function renderFFmpeg(){
+  $("ffWin").textContent = ffText(false);
+  $("ffUnix").textContent = ffText(true);
+}
+
+/* ---------- ringkasan alur ---------- */
+function stageSummary(n){
+  var s = STAGES[n-1], out = ["TAHAP " + String(s.n).padStart(2,"0") + " — " + s.name + " (" + s.tool + ")"];
+  (s.blocks||[]).forEach(function(b){
+    out.push("  • " + b.h + ":");
+    (b.items||[]).forEach(function(it){ out.push("      - " + stripTags(it)); });
+    (b.kv||[]).forEach(function(r){ out.push("      - " + r[0] + ": " + stripTags(r[1])); });
+    (b.chips||[]).forEach(function(c){ out.push("      - " + c); });
+  });
+  if(s.chips) s.chips.forEach(function(c){ out.push("  - " + c); });
+  if(s.rule) s.rule.forEach(function(r){ out.push("  ! " + stripTags(r)); });
+  return out.join("\n");
+}
+function summaryText(){
+  var L = [];
+  L.push("KENKEN STUDIO — RINGKASAN ALUR DUNIA_MK");
+  L.push("Diambil dari Kenken Studio v1 · semua nama akun = alias, kredit = isian manual, tanpa rahasia login.");
+  L.push("==================================================");
+  L.push("");
+  L.push("A. DAFTAR AKUN (ALIAS)");
+  SERVICES.forEach(function(sv){
+    L.push("- " + sv.name + " → " + sv.sub + " [pakai di tahap " + sv.stage + "]");
+    sv.accounts.forEach(function(a,i){
+      L.push("    • " + a.alias + " — " + a.meta + " — kredit manual: " + (Number(state.cred[sv.id+i])||0));
+    });
+  });
+  L.push("");
+  L.push("B. PIPELINE 5 TAHAP");
+  STAGES.forEach(function(s){ L.push(stageSummary(s.n)); L.push(""); });
+  L.push("C. CHECKLIST PRODUKSI");
+  CHECK.forEach(function(c,i){ L.push((state.chk[i] ? "[x] " : "[ ] ") + c[0] + " — " + c[1]); });
+  L.push("");
+  L.push("D. STATUS PROYEK");
+  PROJ.forEach(function(p){ L.push("    " + p.k + " · " + p.t + " → tahap " + (state.proj[p.k]||"1")); });
+  L.push("");
+  L.push("E. STUDIO DUNIA_MK · PROYEK AKTIF");
+  L.push(projectBrief());
+  L.push("");
+  L.push("F. STUDIO · CHARACTER BIBLE (BRIEFING 0)");
+  if(!state.studio.cast.length) L.push("    (belum ada tokoh)");
+  state.studio.cast.forEach(function(c,i){ L.push(briefFor(i)); L.push("=".repeat(44)); });
+  L.push("");
+  L.push("G. STUDIO · DAFTAR ADEGAN (1 adegan = 1 klip ±10 detik)");
+  if(!state.studio.scenes.length) L.push("    (belum ada adegan)");
+  state.studio.scenes.forEach(function(s,i){ L.push("[" + s.status + "] " + sceneCode(s) + " — " + (s.judul||"(tanpa judul)") + " · ±" + (s.durasi||10) + "s"); });
+  L.push("");
+  L.push("H. STUDIO · FFmpeg ASSEMBLY (Windows)");
+  L.push(ffText(false));
+  L.push("");
+  L.push("==================================================");
+  L.push("RENDER (tahap 4) tetap jalan di PC pakai Antigravity + FFmpeg. Dari tablet: naskah, BRIEFING 0,");
+  L.push("prompt adegan, cek kredit, checklist, metadata, dan perintah assembly siap copy.");
+  return L.join("\n");
+}
+
+/* ---------- tab & deep link ---------- */
+function setTab(id, silent){
+  if(!["pipeline","studio","account","checklist"].some(function(x){ return x===id; })) id = "pipeline";
+  state.tab = id;
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===id); });
+  Array.prototype.forEach.call(document.querySelectorAll(".pane"), function(p){ p.classList.toggle("on", p.id==="pane-"+id); });
+  window.scrollTo({top:0, behavior:"smooth"});
+  if(!silent) syncHash(); save();
+}
+function syncHash(){
+  var h = "#tab=" + state.tab + "&stage=" + state.stage + "&svc=" + state.sel;
+  if(location.hash !== h && history.replaceState) history.replaceState(null,"",h);
+}
+function readHash(){
+  var raw = (location.hash||"").replace(/^#/,"");
+  if(!raw) return {};
+  var o = {};
+  raw.split("&").forEach(function(kv){ var p = kv.split("="); if(p.length>1) o[decodeURIComponent(p[0])] = decodeURIComponent(p[1]); });
+  return o;
+}
+function applyHash(){
+  var h = readHash();
+  if(h.svc && SERVICES.some(function(s){ return s.id===h.svc; })) state.sel = h.svc;
+  if(h.stage){ var n = parseInt(h.stage,10); if(n>=1 && n<=5) state.stage = n; }
+  var t = h.tab || (h.cast || h.scene ? "studio" : null);
+  setTab(t || state.tab, true);
+}
+
+/* ---------- render utama ---------- */
+function renderAll(){
+  renderSidebar(); renderStages(); renderStage(); renderAccount();
+  renderCheck(); renderProj(); renderProject(); renderCast(); renderScenes(); renderFFmpeg();
+  renderPwa(); renderSideStatus();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-svc],[data-tab],[data-stage],[data-open],[data-close],[data-copytext],[data-copyurl],#copyAll,#copyStage,#copyPrompt,#prevStage,#nextStage,#openChrome,#openChrome2,#resetCred,#clearChk,#copyChk,#saveProj,#copyProj,#addChar,#copyAllBrief,#resetCast,#addScene,#copyAllScenes,#resetScenes,#wipeData,#chkUpdate,#installBtn,[data-brief],[data-chardel],[data-scenecopy],[data-scdel],[data-scu],[data-scd]") : null;
+  if(!b) return;
+  var d = b.dataset;
+  if(d.svc){ state.sel = d.svc; setTab("account", true); renderSidebar(); renderAccount(); save(); syncHash(); return; }
+  if(d.tab){ setTab(d.tab); if(d.stage) state.stage = parseInt(d.stage,10); renderStage(); return; }
+  if(d.stage){ state.stage = parseInt(d.stage,10); renderStage(); syncHash(); return; }
+  if(d.open){ openModal(d.open); return; }
+  if(d.close){ closeModals(); return; }
+  if(d.copytext){ var src=$(d.copytext); if(src) copy(src.textContent, "Tersalin"); return; }
+  if(d.copyurl){ copy(d.copyurl, "URL disalin — buka di tab Chrome"); return; }
+  if(d.brief!==undefined){ copy(briefFor(+d.brief), "BRIEFING 0 " + (state.studio.cast[+d.brief] ? state.studio.cast[+d.brief].nama : "") + " tersalin"); return; }
+  if(d.chardel!==undefined){
+    if(!window.confirm("Hapus tokoh ini dari Character Bible? (catatan saja, file foto di HP-mu tidak ikut terhapus)")) return;
+    state.studio.cast.splice(+d.chardel,1); renderCast(); renderScenes(); save(); renderSideStatus(); toast("Tokoh dihapus"); return;
+  }
+  if(d.scenecopy!==undefined){ copy(scenePrompt(+d.scenecopy), "Prompt adegan tersalin"); return; }
+  if(d.scdel!==undefined){ state.studio.scenes.splice(+d.scdel,1); renderScenes(); save(); toast("Adegan dihapus"); return; }
+  if(d.scu!==undefined){ var i=+d.scu; if(i>0){ var a=state.studio.scenes; a.splice(i-1,0,a.splice(i,1)[0]); renderScenes(); save(); } return; }
+  if(d.scd!==undefined){ var j=+d.scd, arr=state.studio.scenes; if(j<arr.length-1){ arr.splice(j+1,0,arr.splice(j,1)[0]); renderScenes(); save(); } return; }
+
+  switch(b.id){
+    case "copyAll": copy(summaryText(), "Ringkasan alur + studio tersalin"); break;
+    case "copyStage": copy(stageSummary(state.stage), "Tahap " + state.stage + " tersalin"); break;
+    case "prevStage": if(state.stage>1){ state.stage--; renderStage(); syncHash(); } break;
+    case "nextStage": if(state.stage<5){ state.stage++; renderStage(); syncHash(); } break;
+    case "openChrome": case "openChrome2":
+      copy(SERVICES.filter(function(s){return s.url;}).map(function(s){ return s.name + ": " + s.url; }).join("\n"), "Daftar URL disalin — tempel / buka di tab Chrome");
+      break;
+    case "resetCred":
+      SERVICES.forEach(function(s){ s.accounts.forEach(function(a,i){ state.cred[s.id+i]=a.cred; }); });
+      renderSidebar(); renderAccount(); renderSideStatus(); save(); toast("Kredit kembali ke contoh");
+      break;
+    case "clearChk": state.chk = CHECK.map(function(){ return false; }); renderCheck(); save(); toast("Checklist dikosongkan"); break;
+    case "copyChk":
+      copy(CHECK.map(function(c,i){ return (state.chk[i] ? "[x] " : "[ ] ") + c[0] + " — " + c[1]; }).join("\n"), "Checklist tersalin");
+      break;
+    case "saveProj": readProject(); save(); renderFFmpeg(); renderScenes(); renderSideStatus(); syncHash(); toast("Proyek disimpan di perangkat ini"); break;
+    case "copyProj": readProject(); save(); renderFFmpeg(); renderSideStatus(); copy(projectBrief(), "Brief proyek tersalin"); break;
+    case "addChar":
+      state.studio.cast.push({id:nid(), nama:"", peran:"", wajah:"", rambut:"", baju:"", warna:"", files:{}});
+      renderCast(); save(); toast("Tokoh ditambahkan — isi nama & fotonya");
+      break;
+    case "copyAllBrief": copy(allBrief(), "Semua BRIEFING 0 tersalin"); break;
+    case "resetCast":
+      if(!window.confirm("Kembalikan daftar tokoh ke contoh awal? Isianmu di Character Bible akan hilang.")) return;
+      state.studio.cast = seedCast(); previews = {}; renderCast(); save(); toast("Character Bible dipulihkan");
+      break;
+    case "addScene":
+      var last = state.studio.scenes[state.studio.scenes.length-1];
+      state.studio.scenes.push({id:nid(), ep:last?last.ep:1, p:last?last.p+1:1, s:1, judul:"", durasi:10, status:"antre", prompt:""});
+      renderScenes(); save(); toast("Adegan ditambahkan");
+      break;
+    case "copyAllScenes": copy(allScenes(), "Semua prompt adegan tersalin"); break;
+    case "resetScenes":
+      if(!window.confirm("Kembalikan daftar adegan ke contoh awal?")) return;
+      state.studio.scenes = seedScenes(); renderScenes(); save(); toast("Daftar adegan dipulihkan");
+      break;
+    case "wipeData":
+      if(!window.confirm("Hapus SEMUA data lokal (kredit, checklist, proyek, Character Bible, adegan) dari perangkat ini?")) return;
+      try{ localStorage.removeItem(KEY); }catch(err){}
+      previews = {}; state.cred = {}; state.chk = CHECK.map(function(){return false;}); state.proj = {};
+      state.studio = {project:{judul:"", prefix:"BDPS", rasio:"16:9", durasi:"40", bahasa:"Indonesia", episode:9}, cast:seedCast(), scenes:seedScenes()};
+      SERVICES.forEach(function(s){ s.accounts.forEach(function(a,i){ state.cred[s.id+i]=a.cred; }); });
+      renderAll(); toast("Semua data lokal dibersihkan");
+      break;
+    case "chkUpdate":
+      if(swReg && swReg.update){ swReg.update().then(function(){ toast("Dicek — versi terbaru akan ambil otomatis"); }, function(){ toast("Gagal cek pembaruan"); }); }
+      else toast("Offline checker belum aktif di browser ini");
+      break;
+    case "installBtn":
+      if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; $("installBtn").hidden=true; }); }
+      else openModal("installModal");
+      break;
+  }
+});
+
+/* input & change */
+document.addEventListener("input", function(e){
+  var t = e.target; if(!t || !t.dataset) return; var d = t.dataset;
+  if(d.cred!==undefined){
+    state.cred[d.cred] = Number(t.value)||0;
+    var tot=0; SERVICES.forEach(function(sv){ sv.accounts.forEach(function(a,i){ tot += Number(state.cred[sv.id+i])||0; }); });
+    $("credTotal").textContent = tot.toLocaleString("id-ID");
+    var row = t.closest ? t.closest(".subRow") : null;
+    if(row){ var c=Number(t.value)||0, bd=row.querySelector(".badge");
+      row.className = "subRow" + (c===0 ? " zero" : "");
+      if(bd){ bd.className = "badge " + (c>=200?"b4":(c>=100?"b2":"b1")) + " right"; bd.textContent = c===0?"habis":(c>=200?"aman":"cek"); }
+    }
+    renderSideStatus(); save(); return;
+  }
+  if(d.cast!==undefined){
+    var c = state.studio.cast[+d.cast]; if(c){ c[d.cf] = t.value; save(); castStats(); }
+    if(d.cf==="nama" || d.cf==="peran"){ /* tanpa rebuild penuh biar fokus tidak hilang */ }
+    return;
+  }
+  if(d.scene!==undefined){
+    var s = state.studio.scenes[+d.scene]; if(!s) return;
+    var k = d.sf;
+    if(k==="ep"||k==="p"||k==="s"||k==="durasi") s[k] = Math.max(1, parseInt(t.value,10)||1);
+    else s[k] = t.value;
+    var codeEl = $("scCode"+(+d.scene)); if(codeEl) codeEl.textContent = sceneCode(s);
+    save(); sceneStats(); return;
+  }
+  if(["pJudul","pPrefix","pRasio","pDurasi","pBasa","pEp"].indexOf(t.id)>=0){ readProject(); save(); renderSideStatus(); return; }
+});
+document.addEventListener("change", function(e){
+  var t = e.target; if(!t || !t.dataset) return; var d = t.dataset;
+  if(d.chk!==undefined){ state.chk[+d.chk] = t.checked; renderCheck(); save(); return; }
+  if(d.proj!==undefined){ state.proj[d.proj] = t.value; save(); renderSideStatus(); return; }
+  if(d.sstat!==undefined){ var s = state.studio.scenes[+d.sstat]; if(s){ s.status = t.value; save(); sceneStats(); } return; }
+  if(d.photo!==undefined){ handlePhoto(t, d.photo); return; }
+  if(t.id==="pRasio" || t.id==="pPrefix"){ readProject(); save(); renderFFmpeg(); renderScenes(); renderSideStatus(); }
+});
+function openModal(id){ var m = $(id); if(!m) return; m.classList.add("on"); document.body.style.overflow="hidden"; }
+function closeModals(){ Array.prototype.forEach.call(document.querySelectorAll(".modal.on"), function(m){ m.classList.remove("on"); }); document.body.style.overflow=""; }
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape") closeModals();
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openModal("promptModal"); }
+});
+
+/* foto Character Bible: pratinjau lokal saja, yang disimpan hanya nama file */
+function handlePhoto(input, key){
+  var idx = +key.split("|")[0], angle = key.split("|")[1];
+  var c = state.studio.cast[idx]; if(!c) return;
+  var f = input.files && input.files[0];
+  if(!f){ toast("Tidak ada file dipilih"); return; }
+  if(!/^image\//.test(f.type)){ toast("Bukan file gambar — batal"); input.value=""; return; }
+  if(!c.files) c.files = {};
+  c.files[angle] = { name:f.name };                        /* HANYA nama file */
+  var idk = c.id + "|" + angle;
+  if(previews[idk]){ try{ URL.revokeObjectURL(previews[idk]); }catch(e){} }
+  try{ previews[idk] = URL.createObjectURL(f); }catch(e){ previews[idk] = null; } /* sementara di memori */
+  save(); renderCast();
+  toast("Pratinjau lokal " + f.name + " — tidak ada yang diunggah");
+}
+
+/* ---------- boot ---------- */
+(function boot(){
+  applyHash();
+  renderAll();
+  syncHash();
+  bootSW();
+  if($( "dHint")) $("dHint").textContent = STAGES[state.stage-1].hint;
+  window.addEventListener("hashchange", function(){ applyHash(); renderSidebar(); renderAccount(); renderStage(); });
+  if(window.matchMedia){
+    try{
+      var mq = window.matchMedia("(display-mode: standalone)");
+      var onMq = function(){ renderSideStatus(); renderPwa(); };
+      if(mq.addEventListener) mq.addEventListener("change", onMq); else if(mq.addListener) mq.addListener(onMq);
+    }catch(e){}
+  }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ renderSideStatus(); renderPwa(); } });
+})();
 </script>
 </body>
 </html>
